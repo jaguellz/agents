@@ -5,7 +5,7 @@ description: Design bounded agent roles or skills from assigned catalogs and rea
 
 # Agent-system design
 
-Conductor assigns fresh read-only agent-expert a concrete operator need, real scenarios/success criteria, explicit role/skill/tool catalog, resource limits and authority. Read applicable instructions and discoverable skill-creator guidance for proposed skill work. For new work, use `$conductor` for direct peer routes and bounded scraper or judge consultation.
+Conductor assigns fresh read-only agent-expert a concrete operator need, real scenarios/success criteria, explicit role/skill/tool catalog, resource limits and authority. Read applicable instructions and discoverable skill-creator guidance for proposed skill work. Use `$conductor` for direct peer routes and bounded scraper or judge consultation.
 
 Inspect only the assigned catalog and relevant sources. Label missing evidence or capabilities; never invent tools or source facts. First consider existing role/skill/tool reuse, role clarification or no new role. Justify any new role by a concrete uncovered scenario and cost. Existing conductor coordinates, worker owns code/configuration, tester tests, reviewer review, fixer incident diagnosis. Do not create overlapping owners or an unrestricted specialist tree.
 

@@ -109,9 +109,40 @@ class SwarmContractIntegrationTest(unittest.TestCase):
                            tester_sender, r"delegat", r"scope", r"conductor")
         self.assert_policy(procedure, "The skill requires a frozen scoped assignment at entry for both routes",
                            r"frozen", r"assignment|scope", r"conductor|parent|delegat")
-        self.assert_policy(procedure, "Resumed tester work keeps the recorded protocol",
-                           r"resum", r"recorded", r"protocol|routing")
+        with self.subTest(rule="Tester uses the governing conductor procedure on entry"):
+            self.assertRegex(
+                procedure, r"(?im)(?:^|[.!?]\s+)\s*(?:load|use|apply|follow)\s+"
+                r"(?:the (?:current|governing) )?`?\$conductor`?(?=\s|[.!?,]|$)",
+            )
         self.assertNotRegex(skill, r"(?i)\b(?:only|solely)\s+(?:for |from )?conductor.assigned\b")
+
+    def test_resuming_a_task_keeps_its_existing_work_and_check_allowances(self):
+        conductor = skill_prompt("conductor")
+        section = re.search(
+            r"(?ims)^## [^\n]*\bresum\w*\b[^\n]*\n(?P<policy>.*?)(?=^## |\Z)",
+            conductor,
+        )
+        self.assertIsNotNone(section, "Resume policy must be present")
+        retained_state = (
+            "mode", "scope", "authorit(?:y|ies)|authori[sz]ations?", "revision", "baseline", "evidence",
+            "receipts?", "privacy|visibility", "counters|check allowances",
+        )
+        for state in retained_state:
+            self.assert_contract_clause(
+                section["policy"], f"Resume preserves {state}",
+                rf"\b(?:preserv\w*|retain\w*|keep\w*|carry(?: over)?|honou?r\w*"
+                rf"|(?:continu|resum)\w*(?=[^.!?]{{0,80}}\b(?:existing|same|prior|original|current|with|under)\b))"
+                rf"\b[^.!?]{{0,350}}\b(?:{state})\b"
+                rf"|\b(?:{state})\b[^.!?]{{0,350}}\b(?:remain\w* in force|still appl\w*|stay\w* unchanged)\b",
+            )
+
+    def test_current_lifecycle_reviews_and_direct_combined_review_are_available(self):
+        lifecycle = skill_prompt("conductor") + "\n\n" + skill_prompt("coop-review")
+        self.assert_policy(lifecycle, "Independent lifecycle reviews keep their separate procedures",
+                           r"\$review-implementation", r"\$review-contract", r"independent|fresh|blind")
+        combined = skill_prompt("make-code-review")
+        self.assert_policy(combined, "Direct review still combines code and contract conformance",
+                           r"direct|assign", r"combined|together", r"conform|contract", r"code")
 
     def test_open_analysis_routes_routine_rechecks_to_the_same_scraper(self):
         policy = skill_prompt("conductor") + "\n\n" + skill_prompt("task-analyze")
@@ -146,8 +177,9 @@ class SwarmContractIntegrationTest(unittest.TestCase):
                                     r"|\bdefault\b[^.!?]{0,50}\bpublic\b[^.!?]{0,130}\bexplicit\w*\b"
                                     r"[^.!?]{0,65}\bprivate\b")
         self.assertRegex(prompt, r"(?i)\bfirst occurrence\b|\bnew (?:episode|record|key)\b")
-        self.assert_policy(prompt, "Historical work keeps the private policy",
-                           r"historical|resum|legacy|v1.*v9", r"private", r"retain|preserv|continue|remain|keep|stay")
+        self.assert_policy(prompt, "A resumed task honors a previously established private policy",
+                           r"historical|resum|previous|recorded", r"private",
+                           r"retain|preserv|continue|remain|keep|stay|honor")
         self.assert_policy(prompt, "The public body and evidence locators/provenance are sanitized",
                            r"public", r"saniti[sz]|redact", r"body|text|content", r"locator|link", r"provenance")
         self.assert_policy(prompt, "Searchable episode text preserves feedback key and archive marker",
@@ -180,3 +212,103 @@ class SwarmContractIntegrationTest(unittest.TestCase):
                            r"(?:\bremember\b[^.!?]{0,70}\brevise\b|\brevise\b[^.!?]{0,70}\bremember\b)")
         self.assert_policy(prompt, "An uncertain earlier write is not resolved by an empty ranked result",
                            r"\b(?:empty|zero)\b", r"search|rank|recall", r"uncertain|ambigu|cannot|does not|never", r"write|receipt")
+
+    def test_fixer_knowledge_intake_is_limited_to_the_assigned_incident(self):
+        prompt = role_prompt("fixer")
+        procedure = skill_prompt("diagnose-support")
+        policy = prompt + "\n\n" + procedure
+        self.assertIn("$diagnose-support", prompt)
+        self.assert_policy(policy, "Incident diagnosis can record knowledge or accept a knowledge-intake request",
+                           r"incident|support", r"record|persist|save", r"knowledge|finding", r"intake|request")
+        sentences = re.split(r"[.!?](?:\s+|$)|\n\s*\n", policy)
+        directives = "\n".join(" ".join(sentence.split()) for sentence in sentences)
+        with self.subTest(rule="Read-only and do-not-store instructions govern both MCP and files"):
+            self.assertRegex(
+                directives,
+                r"(?im)^(?:always )?(?:honou?r|respect|follow) (?:explicit )?read[- ]only and do[- ]not[- ]store "
+                r"(?:instructions|requests|directives) (?:for|across) (?:both )?"
+                r"(?:MCP|UMP|memory) and (?:(?:named|designated|knowledge) )*files$",
+            )
+        self.assert_policy(policy, "A knowledge file write requires an explicitly designated workspace file",
+                           r"knowledge", r"\bfiles?\b", r"workspace", r"explicit|designat")
+        self.assert_policy(policy, "An unavailable writable memory binding leaves the case pending",
+                           r"MCP|UMP", r"writab|remember|revis", r"unavailable|missing|cannot|no |without", r"pending")
+        self.assert_policy(policy, "Production remediation still requires separate authority",
+                           r"remediat|production", r"separate|only|never|do not|must not",
+                           r"authori[sz]|\bchanges?\b|\bedit|\bwrite")
+        self.assert_policy(policy, "The case preserves sanitized observations, inference confidence and evidence",
+                           r"observ", r"infer|hypothes", r"confidence", r"evidence|sources?", r"saniti[sz]|redact")
+
+    def test_fixer_can_accept_an_intake_with_sufficient_existing_evidence(self):
+        procedure = skill_prompt("diagnose-support")
+        self.assertRegex(procedure, r"(?m)^#{2,6} Record support cases$")
+        self.assert_policy(procedure, "An explicit request with supporting evidence goes straight to case recording",
+                           r"explicit request", r"\bdirectly\b", r"\[[^\]]+\]\(#record-support-cases\)",
+                           r"\b(?:supplied|provided|existing) evidence\b", r"\b(?:supports?|substantiates?) (?:the )?findings\b")
+        policy = role_prompt("fixer") + "\n\n" + procedure
+        self.assert_policy(policy, "Scraper research is conditional on useful additional evidence",
+                           r"\bscraper\b", r"\b(?:when|if) (?:useful|needed|necessary)\b"
+                           r"|\bonly (?:when|if)\b|\b(?:fill|evidence) gaps?\b|\boptional\b")
+
+    def test_fixer_resolves_the_incident_identity_before_attempting_a_write(self):
+        policy = role_prompt("fixer") + "\n\n" + skill_prompt("diagnose-support")
+        self.assert_policy(policy, "A stable incident key uses trusted owner and source project identity",
+                           r"stable", r"\bkey\b", r"incident|case", r"trusted|verified",
+                           r"owner", r"source.project|project")
+        self.assert_policy(policy, "Only one writer records a given incident",
+                           r"\bone\b|single", r"writer|write", r"\bkey\b|incident|case")
+        self.assert_policy(policy, "Resolve a prior receipt and successor and recall exact scope before writing",
+                           r"before[^.!?]{0,80}\b(?:writ\w*|remember|revis\w*)\b",
+                           r"receipt|record ID|previous ID", r"successor", r"\bkey\b",
+                           r"owner", r"project", r"\b(?:across|all|both)\b[^.!?]{0,65}visibilit")
+        self.assert_policy(policy, "An empty ranked lookup cannot settle an uncertain earlier write or prove novelty",
+                           r"\bempty\b|zero|missing|no (?:hit|match|result)", r"rank|search|recall",
+                           r"uncertain|earlier|prior", r"\bwrite\b|receipt", r"new|first")
+        self.assert_policy(policy, "An ambiguous earlier write leaves the receipt pending",
+                           r"ambig|uncertain|unresolved", r"prior|previous|earlier|receipt|write", r"\bpending\b")
+
+    def test_fixer_selects_visibility_from_the_current_incident_and_prior_record(self):
+        procedure = skill_prompt("diagnose-support")
+        self.assert_contract_clause(
+            procedure, "Remember a verified first occurrence; public is the default and private is explicit",
+            r"\b(?:first occurrence|new (?:incident|record|case))\b[^.?!]{0,230}\bpublic\b"
+            r"[^.?!]{0,140}\b(?:unless|except|explicit|request)\w*\b[^.?!]{0,90}\bprivate\b",
+        )
+        self.assert_policy(procedure, "A first occurrence is saved with remember",
+                           r"first occurrence|new (?:incident|record|case)", r"\bremember\b")
+        self.assert_policy(procedure, "New supporting evidence revises the existing record at its current visibility",
+                           r"existing|current|verified|predecessor", r"\brevise\b", r"(?:new|chang\w*|support\w*) evidence",
+                           r"\b(?:keep|retain|preserv\w*)\b[^.!?]{0,65}\bvisibilit\w*\b"
+                           r"|\b(?:at|in|with)\b[^.!?]{0,30}\b(?:actual|current|original|existing|same) visibility\b"
+                           r"|\bvisibilit\w*\b[^.!?]{0,65}\b(?:unchanged|stay\w* the same)\b")
+        self.assert_policy(procedure, "An explicit private intake with an existing public case is pending",
+                           r"\bprivate\b", r"\bpublic\b", r"conflict|mismatch|differs?", r"\bpending\b")
+        self.assert_policy(procedure, "An explicit visibility conflict withholds both write calls",
+                           r"visibilit", r"explicit|requested", r"conflict|mismatch|differs?",
+                           r"\b(?:without|no|do not|must not|neither|skip|withhold|never)\b[^.!?]{0,120}"
+                           r"(?:\bremember\b[^.!?]{0,80}\brevise\b|\brevise\b[^.!?]{0,80}\bremember\b)")
+
+    def test_fixer_prevents_dedupe_across_incident_keys_and_visibilities(self):
+        procedure = skill_prompt("diagnose-support")
+        self.assert_policy(procedure, "Case folding keeps new records with different exact keys or visibilities distinct",
+                           r"case.fold|case.insensitive|lower.?cas", r"\bexact\b", r"\bkey\b",
+                           r"visibilit", r"distinct|separat|distingui")
+        self.assert_policy(procedure, "Preflight compares the provider's normalized full prospective body",
+                           r"\b(?:full|whole|entire|complete)\b", r"\bbody\b", r"\btrim",
+                           r"case.fold|lower.?cas", r"duplicate|dedup|collis",
+                           r"\bbefore (?:\w+ ){0,5}(?:writ|remember|revis)|\bpreflight\b")
+        self.assert_policy(procedure, "A conflicting or uncertain merge is pending without a store mutation",
+                           r"dedup|merge|collis", r"uncertain|unresolved|ambig|different", r"\bpending\b",
+                           r"(?:without|do not|must not|never|withhold|no) (?:any |a |both |either )?(?:writ|mutat|call|remember|revise)")
+
+    def test_fixer_reports_only_a_verified_current_receipt(self):
+        procedure = skill_prompt("diagnose-support")
+        self.assert_policy(procedure, "Stored text is searchable by case marker and incident key",
+                           r"(?-i:\bsupport case\b)", r"\bkey\b", r"text|body|searchable")
+        self.assert_policy(procedure, "Public evidence locators and provenance are sanitized",
+                           r"\bpublic\b", r"saniti[sz]|redact", r"locators?|links?", r"provenance")
+        self.assert_policy(procedure, "Verify actual record ID, owner, project, visibility and status after a write or merge",
+                           r"\b(?:after|verify|verif\w*)\b", r"merge|dedup", r"\bID\b|receipt",
+                           r"owner", r"project", r"visibilit", r"status|state|current")
+        self.assert_policy(procedure, "An uncertain receipt is pending before another write",
+                           r"\bpending\b", r"receipt|\bID\b", r"mismatch|uncertain|unverifi", r"before|retry|another|repeat")

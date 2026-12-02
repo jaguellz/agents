@@ -56,63 +56,19 @@ class AgentExpertDesignIntegrationTest(unittest.TestCase):
             r"|edits?[^.!?]{0,90}self[- ]instructions?|self.edits?)\b",
         )
 
-    def test_historical_protocol_bytes_remain_the_frozen_replay_contract(self):
-        # Content digests are filled from the immutable original baseline, not
-        # from any new implementation artifact.
-        import hashlib
-        expected = HISTORICAL_PROTOCOL_DIGESTS
-        for filename, digest in expected.items():
-            with self.subTest(protocol=filename):
-                data = (ROOT / "skills/coop-plan/references" / filename).read_bytes()
-                self.assertEqual(hashlib.sha256(data).hexdigest(), digest)
-
-
-HISTORICAL_PROTOCOL_DIGESTS = {
-    "protocol-v1.md": "3f8acdc6ca7c71e992ceaf0feec1a28f85683b8434ab9fd0caa1037bfa545cdb",
-    "protocol.md": "bc5f5095b079668de7648e6de7a6f69cf035e4fd365934fff681df19f56ff1d7",
-    "protocol-v3.md": "bf14993985bf5717675452dc88c07f33106ee506e7fdc37d0dc4c62cef79252f",
-    "protocol-v4.md": "9228bfaa35225afd73688d1dd7f784c85b558bb41686db8fa5ec2edab4dc3ab0",
-    "protocol-v5.md": "0a8a3f4a7e5e3b166b91e37b3dfc5938bc2c98f95c26aeeea3c5b354116d140b",
-    "protocol-v6.md": "bb70accdf53a0ff2108f50ddae52d0ad385b94f98084599244a03cf0cd90159b",
-    "protocol-v7.md": "b6ee42f8202ce11f25761599e3ede324e6c31cb59db7d51ec93c1c1262bbf439",
-    "protocol-v8.md": "9efdeb284bc79e303344701a63f4c24dc77f72c9711b849a88f47d91f093b204",
-    "protocol-v9.md": "0d041ace940c1dd3638ceaded3aa0747a18fcbf3d068756a5727d62bae56c775",
-}
-
-
-HISTORICAL_RUNTIME_DIGESTS = {'coop/flow_quality.py': '6f1072a61ffba12c7c3a6c93734b44bb5e7f231bbb22760d8a69904c947b0217', 'coop/v6.py': 'a3543ae83d2943014b94fd90ef0d742adf5895c331b7b2aba09a4aa4a1264539'}
-
 
 ACTIVE_ROLES = (
-    "conductor", "worker", "tester", "reviewer", "judge", "supervisor",
-    "analyst", "agent-expert",
+    "agent-expert", "analyst", "conductor", "critic", "fixer", "judge",
+    "reviewer", "scraper", "supervisor", "tester", "worker",
 )
 COOP_EXECUTION_SKILLS = (
     "coop-plan", "coop-execute", "coop-review", "coop-cycle", "task-analyze",
     "tester", "judge", "make-code-review",
 )
-ACTIVE_SKILLS = COOP_EXECUTION_SKILLS + ("design-agent-system",)
-
-
-def ordinary_instructions(text):
-    """Ignore explicitly historical sections, retaining ordinary policy text.
-
-    Archived contracts may still describe their original CLI and event schema.
-    A historical heading guards its section, not following peer sections.
-    """
-    historical_level = None
-    result = []
-    for line in text.splitlines():
-        heading = re.match(r"^(#{1,6})\s+(.+)", line)
-        if heading:
-            level = len(heading.group(1))
-            if historical_level is not None and level <= historical_level:
-                historical_level = None
-            if re.search(r"(?i)historical|legacy|archiv", heading.group(2)):
-                historical_level = level
-        if historical_level is None:
-            result.append(line)
-    return "\n".join(result)
+ACTIVE_SKILLS = COOP_EXECUTION_SKILLS + (
+    "conductor", "critique-analysis", "design-agent-system", "diagnose-support",
+    "review-contract", "review-implementation",
+)
 
 
 class LightweightCoopPackageIntegrationTest(unittest.TestCase):
@@ -121,7 +77,6 @@ class LightweightCoopPackageIntegrationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.main = (ROOT / "MAIN.md").read_text()
-        cls.protocol = (ROOT / "skills/coop-plan/references/protocol-v8.md").read_text()
         cls.contract = (ROOT / "skills/conductor/SKILL.md").read_text()
 
     def test_new_package_uses_a_human_editable_note_and_direct_checks(self):
@@ -143,14 +98,13 @@ class LightweightCoopPackageIntegrationTest(unittest.TestCase):
                 self.assertRegex(common, "(?is)" + concept)
 
     def test_active_sources_and_all_harness_roles_have_no_default_duration_gate(self):
-        roles = ACTIVE_ROLES + ("fixer", "scraper")
-        paths = [ROOT / "MAIN.md", ROOT / "skills/coop-plan/references/protocol-v8.md"]
+        paths = [ROOT / "MAIN.md", ROOT / "skills/coop-plan/references/openspec.md"]
         paths += [ROOT / "skills" / skill / "SKILL.md" for skill in ACTIVE_SKILLS]
-        paths += [ROOT / "agents/prompts" / (role + ".md") for role in roles]
+        paths += [ROOT / "agents/prompts" / (role + ".md") for role in ACTIVE_ROLES]
         paths += [
             ROOT / "agents" / harness / (role + suffix)
             for harness, suffix in (("codex", ".toml"), ("claude", ".md"), ("opencode", ".md"))
-            for role in roles
+            for role in ACTIVE_ROLES
         ]
         # Check clauses, not bare numbers: explicit removal of the former
         # warning/cap and an operator's optional task deadline are valid.
@@ -164,7 +118,7 @@ class LightweightCoopPackageIntegrationTest(unittest.TestCase):
         )
         for path in paths:
             with self.subTest(path=path.relative_to(ROOT)):
-                for clause in re.split(r"[.;\n]", ordinary_instructions(path.read_text())):
+                for clause in re.split(r"[.;\n]", path.read_text()):
                     if not obsolete_gate.search(clause):
                         continue
                     self.assertRegex(
@@ -175,17 +129,51 @@ class LightweightCoopPackageIntegrationTest(unittest.TestCase):
                     )
 
     def test_continuation_keeps_evidence_operator_deadlines_and_operation_timeouts(self):
-        common = self.main + "\n" + self.protocol
-        for concept in (
-            r"no (?:default )?(?:overall |task )?(?:wall.clock|time).*(?:cap|limit|budget)",
-            r"falsifiable.*hypothesis", r"useful.*(?:result|step)", r"recurr",
-            r"oscillat|A.to.B.to.A", r"(?:no|neither).*?(?:progress|stagnation)",
-            r"(?:no|without).*?useful.*?operator|operator.*?(?:no|without).*?useful",
-            r"operator.*(?:deadline|budget)", r"(?:individual|operation).*timeout|timeout.*(?:individual|operation)",
-            r"(?:resume|resum).*?(?:counter|check)|(?:counter|check).*?(?:resume|resum)",
-        ):
-            with self.subTest(concept=concept):
-                self.assertRegex(common, "(?is)" + concept)
+        section = re.search(
+            r"(?ims)^## [^\n]*\bcontinuation\b[^\n]*\n(?P<policy>.*?)(?=^## |\Z)",
+            self.contract,
+        )
+        self.assertIsNotNone(section, "Continuation policy must be present")
+        policy = section["policy"]
+        for rule, pattern in {
+            "no preset whole-task time limit": (
+                r"\b(?:no|without)\s+(?:default\s+)?(?:(?:overall|task(?:[- ]wide)?)\s+)?"
+                r"(?:wall.clock(?: time)?|time|duration)\s+(?:cap|limit|budget)\b"
+            ),
+            "evidence and a falsifiable hypothesis": r"\bfalsifiable\s+hypothesis\b",
+            "useful expected progress": r"\buseful\b[^.!?\n]{0,80}\b(?:results?|steps?|progress)\b",
+            "recurring failures": r"\brecurr\w*\b",
+            "oscillating states": r"oscillat|A.to.B.to.A",
+            "duration alone establishes neither progress nor stagnation": (
+                r"(?=[^.!?\n]*\b(?:duration|elapsed|time)\b)(?=[^.!?\n]*\b(?:no|never|neither|does not|cannot)\b)"
+                r"(?=[^.!?\n]*\bprogress\b)(?=[^.!?\n]*\bstagnation\b)"
+            ),
+            "explicit operator deadlines apply": (
+                r"(?=[^.!?\n]*\b(?:explicit|operator)\b)(?=[^.!?\n]*\b(?:deadlines?|budgets?)\b)"
+                r"(?=[^.!?\n]*\b(?:respect|preserv|honou?r|keep|apply|follow)\w*\b)"
+            ),
+            "individual operation timeouts apply": (
+                r"(?=[^.!?\n]*\b(?:individual|operation|per.operation)\b)(?=[^.!?\n]*\btimeouts?\b)"
+                r"(?=[^.!?\n]*\b(?:respect|preserv|honou?r|keep|apply|follow|unchanged|remain)\w*\b)"
+            ),
+        }.items():
+            with self.subTest(rule=rule):
+                self.assertRegex(policy, "(?i)" + pattern)
+
+        no_next_step = (
+            r"\b(?:if|when)\b[^.!?]{0,115}\b(?:no|without|cannot|can no longer)\b"
+            r"(?=[^.!?]*\b(?:evidence|justif\w*|useful)\b)[^.!?]{0,110}\b(?:step|action|work)\b"
+        )
+        operator_handoff = (
+            r"(?=[^.!?]*\boperator\b)(?=[^.!?]*\b(?:ask|inform|tell|brief|report|give|show|present|bring|return|escalate)\w*\b)"
+            r"(?=[^.!?]*\b(?:evidence|findings|supporting facts)\b)"
+        )
+        blocks = re.split(r"\n\s*\n", policy)
+        self.assertTrue(
+            any(re.search(no_next_step, block, re.IGNORECASE)
+                and re.search(operator_handoff, block, re.IGNORECASE) for block in blocks),
+            "When evidence supports no further action, give the operator the supporting evidence",
+        )
 
     def test_active_roles_are_delivered_from_one_source_to_every_harness(self):
         for role in ACTIVE_ROLES:
@@ -202,23 +190,38 @@ class LightweightCoopPackageIntegrationTest(unittest.TestCase):
                 content = (ROOT / "skills" / skill / "SKILL.md").read_text()
                 self.assertIn("$conductor", content)
 
-    def test_ordinary_instructions_do_not_admit_commands_through_legacy_runtime(self):
-        paths = [ROOT / "MAIN.md", ROOT / "skills/coop-plan/references/protocol-v8.md"]
+    def test_current_guides_resolve_shipped_local_references(self):
+        reference_dir = ROOT / "skills/coop-plan/references"
+        self.assertEqual({path.name for path in reference_dir.iterdir()}, {"openspec.md"})
+        paths = [ROOT / "MAIN.md", ROOT / "README.md", reference_dir / "openspec.md"]
         paths += [ROOT / "agents/prompts" / (role + ".md") for role in ACTIVE_ROLES]
         paths += [ROOT / "skills" / skill / "SKILL.md" for skill in ACTIVE_SKILLS]
         for path in paths:
-            with self.subTest(path=path.relative_to(ROOT)):
-                active = ordinary_instructions(path.read_text())
-                # A guarded historical explanation or explicit removal is valid.
-                for line in active.splitlines():
-                    if re.search(r"(?i)historical|archive|legacy|not required|no mandatory|never|do not|must not|without|no .*required|no .*schema|no .*event", line):
-                        continue
-                    self.assertNotRegex(line, r"(?i)(?:must|required|invoke|run|use|through).*(?:flow_quality(?:\.py)?|(?:append|run|validate|snapshot) CLI)")
-                    self.assertNotRegex(line, r"(?i)(?:must|required|return exactly|return one|canonical).*(?:route_ref|handoff_ref|submission_id|assignment_id|artifact_digest|JSON event|control lock|runtime admission|terminal closure)")
-                    self.assertNotRegex(line, r"(?i)(?:new|active|ordinary|canonical).*(?:use|read|through).*protocol-v6\.md")
+            text = path.read_text()
+            links = re.findall(r"\]\(([^)\s:#]+)(?:#[^)]*)?\)", text)
+            for link in links:
+                with self.subTest(path=path.relative_to(ROOT), link=link):
+                    self.assertTrue((path.parent / link).exists())
+            packaged_paths = re.findall(
+                r"`((?:skills|agents|scripts)/[\w./-]+|references/[\w./-]+)`", text,
+            )
+            for packaged_path in packaged_paths:
+                base = path.parent if packaged_path.startswith("references/") else ROOT
+                with self.subTest(path=path.relative_to(ROOT), reference=packaged_path):
+                    self.assertTrue((base / packaged_path).exists())
+
+    def test_openspec_adapter_preserves_authorized_archive_workflow(self):
+        adapter = (ROOT / "skills/coop-plan/references/openspec.md").read_text()
+        self.assertRegex(adapter, r"(?is)OpenSpec CLI.*archive operations")
+        self.assertRegex(adapter, r"(?is)archive actions.{0,140}(?:requested|authorized)")
+        self.assertRegex(adapter, r"(?is)archive result.{0,100}functional coverage")
+        archive = (ROOT / "skills/openspec-archive-change/SKILL.md").read_text()
+        self.assertIn("openspec status", archive)
+        self.assertIn("openspec validate --specs", archive)
+        self.assertIn('mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"', archive)
 
     def test_task_analysis_returns_read_only_evidence_to_conductor(self):
-        content = ordinary_instructions((ROOT / "skills/task-analyze/SKILL.md").read_text())
+        content = (ROOT / "skills/task-analyze/SKILL.md").read_text()
         self.assertRegex(content, r"(?i)read.only")
         self.assertRegex(content, r"(?is)(?:return|report).*conductor|conductor.*(?:return|report)")
         for line in content.splitlines():
@@ -254,9 +257,3 @@ class LightweightCoopPackageIntegrationTest(unittest.TestCase):
         for concept, pattern in concepts.items():
             with self.subTest(concept=concept):
                 self.assertRegex(common, "(?is)" + pattern)
-
-    def test_archived_runtime_is_byte_identical_and_remains_available(self):
-        import hashlib
-        for relative_path, digest in HISTORICAL_RUNTIME_DIGESTS.items():
-            with self.subTest(path=relative_path):
-                self.assertEqual(hashlib.sha256((ROOT / relative_path).read_bytes()).hexdigest(), digest)

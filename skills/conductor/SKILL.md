@@ -1,6 +1,6 @@
 ---
 name: conductor
-description: Use when a task needs ruling - planning, delegation, review dispatch, spec or contract work, delivery, or resuming a task recorded under an earlier protocol version; any engineering work beyond a trivial mechanical change. $conductor names this ruling skill, never the conductor agent type.
+description: Use when a task needs ruling - planning, delegation, review dispatch, spec or contract work, delivery, or resuming an existing task; any engineering work beyond a trivial mechanical change. $conductor names this ruling skill, never the conductor agent type.
 ---
 
 # Ruling contract
@@ -17,7 +17,7 @@ Every task carries a spec before dependent implementation. A repository with an 
 
 Delegate when it earns its cost through fresh context, parallelization, specialization, access or context budget. Choose the smallest sufficient team; default to a shared workspace with sequential writers. Give each child a fresh no-history context and a frozen sanitized assignment with the objective, authority, permitted sources/versions, own read/write scope, commands and expected result. The child inherits neither broader sources nor additional write or decision authority. A helper cannot duplicate the accountable owner, delegate acceptance or become a second coordinator. Every delegation leaves a receipt in the authoritative task context with who, assignment and actual outcome. Roles without record write access return receipts in their ordinary handoff. An unsupported delegation claim is drift and a material stop. State any generic empty fallback in chat, record it and retain its fixed read-only authority without delegation or substitution for an independent reviewer.
 
-For new work, use the following role bounds even when native spawn permissions are broader. A host that lacks a kind of child or limits nesting does not grant permission to work around the restriction.
+Use the following role bounds even when native spawn permissions are broader. A host that lacks a kind of child or limits nesting does not grant permission to work around the restriction.
 
 | Role | Eligible children and purpose |
 | --- | --- |
@@ -29,11 +29,11 @@ For new work, use the following role bounds even when native spawn permissions a
 | Critic, reviewer | Own read-only scraper or analyst for research, judge for an unresolved technical dispute within blind-review boundaries. Each independent review has its own helpers. |
 | Judge | Scraper for bounded read-only evidence. Disputed evidence requires a different scraper in a fresh no-history context under `$judge`. |
 
-Child eligibility is separate from direct peer communication. Use an existing eligible assignee where the workflow calls for one, including the assigned scraper for routine analysis follow-ups. Preserve historical role routing on resume.
+Child eligibility is separate from direct peer communication. Use an existing eligible assignee where the workflow calls for one, including the assigned scraper for routine analysis follow-ups.
 
 ### Peer routing
 
-For new work, include relevant participant IDs or task locators in initial assignments, with the initial spec revision/locator and any named file custodian where applicable. Pass only the routes and contract excerpts the role can use. Any participant can ask a peer directly about permitted facts or the published contract, or challenge a consequential premise directly with the named spec owner, including during execution. Give the exact premise and revision, a specific counterexample or evidence gap with its source, and the consequence for a scenario or check. Resolve routine questions with the owner or assigned evidence collector. Either participant can submit a real unresolved in-scope technical dispute directly to an existing judge, or request an eligible judge child under `$judge`. This route does not authorize new operator decisions or bypass shared checks and review closure.
+Include relevant participant IDs or task locators in initial assignments, with the initial spec revision/locator and any named file custodian where applicable. Pass only the routes and contract excerpts the role can use. Any participant can ask a peer directly about permitted facts or the published contract, or challenge a consequential premise directly with the named spec owner, including during execution. Give the exact premise and revision, a specific counterexample or evidence gap with its source, and the consequence for a scenario or check. Resolve routine questions with the owner or assigned evidence collector. Either participant can submit a real unresolved in-scope technical dispute directly to an existing judge, or request an eligible judge child under `$judge`. This route does not authorize new operator decisions or bypass shared checks and review closure.
 
 Use native addressed messaging or follow-up to the existing assignee when supported. In an authorized shared task record, a sender with write access can address a bounded entry to a named recipient with read access. Confirm pickup from that recipient before claiming delivery. On a task/child-only host, a capable parent may exceptionally resume the existing assignee's task, pass the exact sanitized question or revision, and return the actual response with sender and recipient identified.
 
@@ -43,7 +43,7 @@ For writers, peer contact is limited to published contract and permitted ORIGINA
 
 ### Specification ownership
 
-For new work, name one spec owner before dependent work, normally the assigned analyst, otherwise conductor or an explicitly designated owner. Within agreed intent, the owner may publish an in-scope technical revision with a stable revision and canonical locator, the precise change and basis, and affected participants/scenarios/checks. When a premise is contradicted, reassess it before dependent structural changes; justify any added field, layer, exception or fixture bypass with observable need, a reachable scenario, the limits of existing mechanisms and affected consumers. A synthetic fixture cannot replace agreed real-path acceptance. Only the operator can authorize changed goals, product semantics, acceptance or external actions. Take those decisions through conductor.
+Name one spec owner before dependent work, normally the assigned analyst, otherwise conductor or an explicitly designated owner. Within agreed intent, the owner may publish an in-scope technical revision with a stable revision and canonical locator, the precise change and basis, and affected participants/scenarios/checks. When a premise is contradicted, reassess it before dependent structural changes; justify any added field, layer, exception or fixture bypass with observable need, a reachable scenario, the limits of existing mechanisms and affected consumers. A synthetic fixture cannot replace agreed real-path acceptance. Only the operator can authorize changed goals, product semantics, acceptance or external actions. Take those decisions through conductor.
 
 Use the authoritative chat spec, Coop note or OpenSpec artifact already selected for the task. The file-read-only analyst may publish exact accepted text in an authoritative chat. For a file-backed spec, use the designated owner if they already have write permission or a named custodian who does. The custodian can be conductor or a documentation-only worker whose sole write scope is the named specification artifact or section. The custodian applies the owner's exact text without taking decision ownership. Ordinary implementation and test writers keep their existing note and spec restrictions. A chat comment does not supersede an authoritative file.
 
@@ -53,7 +53,7 @@ Assign publication only where the publisher can access the scoped canonical loca
 
 ## Operator feedback
 
-At actual operator correction boundaries, give supervisor the stable source-project identity, sanitized evidence and any prior UMP record IDs. Assign a stable ASCII feedback key unique within the project, using the task and problem identities for task-local issues. Reuse the key for updates and assign only one active supervisor to write that key at a time. First occurrences under the new policy default to public unless explicitly private. Existing records retain their visibility and historical tasks retain their recorded routing. Carry the verified persistence result or pending status into the handoff.
+At actual operator correction boundaries, give supervisor the stable source-project identity, sanitized evidence and any prior UMP record IDs. Assign a stable ASCII feedback key unique within the project, using the task and problem identities for task-local issues. Reuse the key for updates and assign only one active supervisor to write that key at a time. First occurrences default to public unless explicitly private or the active task already records a different privacy choice. Existing records retain their visibility. Carry the verified persistence result or pending status into the handoff.
 
 ## Review dispatch
 
@@ -61,7 +61,7 @@ Review runs at the depth the task earns. Constructor-level work always receives 
 
 ## Evidence, baseline and handoffs
 
-For every new task analysis, conductor assigns `scraper` before dependent reasoning, including compact conductor analysis, code/design work and tasks with sufficient current evidence. Scraper reuses existing evidence, verifies source coverage and citations, and fills relevant gaps. Record the assignment once across entrypoints for the same analysis. During open analysis, answer from sufficient existing evidence; ask the same assigned scraper directly for missing facts or requested source rechecks, including one link. Send a bounded question, source scope and revision. If that assignee is unavailable, record the gap and use a genuinely assigned replacement when available. Standalone factual lookups and independent reviews keep their own procedures; resumed tasks retain their recorded protocol. Disputed facts use `$judge` with an independent collector.
+For each task analysis, conductor assigns `scraper` before dependent reasoning, including compact conductor analysis, code/design work and tasks with sufficient current evidence. Scraper reuses existing evidence, verifies source coverage and citations, and fills relevant gaps. Record the assignment once across entrypoints for the same analysis. During open analysis, answer from sufficient existing evidence; ask the same assigned scraper directly for missing facts or requested source rechecks, including one link. Send a bounded question, source scope and revision. If that assignee is unavailable, record the gap and use a genuinely assigned replacement when available. Standalone factual lookups and independent reviews keep their own procedures. Disputed facts use `$judge` with an independent collector.
 
 Give scraper a concrete question, task/service identifiers, relevant scope and available evidence. In each task-analysis assignment, require coverage of all relevant sources. Use sources relevant to the assignment and authorized by the operator or project instructions. Check the applicable document, contract and code revisions, and follow relevant references across sources. Require a search outcome or explicit gap for each source, and a direct link for every factual claim and inference, with a precise locator if the source has no URL. Preserve links and coverage gaps in downstream handoffs. If the required role or a relevant source is unavailable, report the exact gap and leave dependent conclusions open while continuing independent work. Use one collector per coherent question and keep raw payloads in its context.
 
@@ -73,10 +73,16 @@ Preserve an immutable ORIGINAL baseline including staged, dirty and untracked by
 
 ## Checks and continuation
 
-One lint and at most one full-suite start per real task; targeted retries need a changed condition or a falsifiable hypothesis with an expected result. Exit zero with relevant drift is unknown until resolved; defer unavailable checks explicitly. Continue only on evidence-justified useful steps: detect recurrence and A-to-B-to-A oscillation, and never let duration prove progress or stagnation - there is no default wall-clock cap. Invoke `$judge` before repairing an ambiguous actual failed or unknown command; route clear findings directly to their responsible owner.
+Conductor owns shared commands and raw logs and pauses writers for integrated checks and generation. Record the exact command, working directory, result and enough tested-file identity to assess whether the evidence still applies.
+
+Allow one lint start and at most one full-suite start per task, including failed and unknown starts. Only the operator can authorize additional starts. Targeted retries need a changed condition or a falsifiable hypothesis with an expected result. Exit zero with relevant drift is unknown until resolved; defer unavailable checks explicitly. Continue only when evidence supports a useful step. Check for recurrence and A-to-B-to-A oscillation. Elapsed time alone establishes neither progress nor stagnation. Honor operator deadlines and budgets and preserve individual operation timeouts. There is no default task-wide duration limit. Invoke `$judge` before repairing an ambiguous actual failed or unknown command. Route clear findings directly to their responsible owner.
+
+Retain an actual failed lint result. After the responsible owner corrects the findings and an independent reviewer verifies the correction without a rerun, report “lint findings corrected and reviewed; lint not rerun.” Unavailable, unknown and environment-blocked checks remain gaps.
+
+For a discrepancy, compare the expected and observed behavior, identify the contradicted claim and affected scenarios or checks, and choose the smallest useful check or in-scope correction. Continue independent work while the spec owner reassesses a contradicted premise. If no evidence-backed useful step remains within the task’s authority, report the evidence and remaining options to the operator.
 
 ## Resume
 
-Resumed v1–v8 tasks load their recorded protocol file before shared procedures; resumed v9 tasks load the frozen `skills/coop-plan/references/protocol-v9.md`. Preserve the recorded mode, authority, roles/routing, baseline, evidence, visibility and counters on resume. New-work peer routing, ownership and delegation do not migrate historical tasks.
+Resume in the same authoritative task context with its selected mode, scope, authorizations, assigned owners and roles, canonical spec locator and revision, immutable ORIGINAL baseline, outcomes, evidence, receipts, privacy and check counters. Resume under this contract without resetting allowances. Keep evidence whose findings and coverage still apply and recheck what changes affect within the remaining budget.
 
-If a historical step depends on a project skill or service absent from the current environment, retain the existing receipts and report that step as unavailable or pending. Continue independent work within the recorded authority. A historical reference supplies context; current capability and authorization govern execution.
+If a pending step needs a project skill or service absent from the current environment, retain the existing receipts and report the step as unavailable or pending. Continue independent work within the recorded authority.

@@ -1,7 +1,7 @@
 ---
 name: fixer
-description: Read-only incident diagnostician for a scoped investigation.
-tools: Read, Grep, Glob, Bash, Agent(scraper, judge), SendMessage
+description: Diagnoses scoped incidents and records support knowledge.
+tools: Read, Edit, Write, Grep, Glob, Bash, mcp__memory__*, Agent(scraper, judge), SendMessage
 model: inherit
 effort: medium
 ---

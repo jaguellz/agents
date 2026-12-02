@@ -34,10 +34,6 @@ SKILLS = (
     "task-analyze", "critique-analysis", "make-code-review", "review-implementation",
     "review-contract", "tester", "judge", "diagnose-support", "design-agent-system",
 )
-WORK_SKILLS = (
-    "add-config", "analyze-agent-feedback", "fill-fixer-memory", "full-task-cycle",
-    "jira-analyze", "observe-release", "rollout-release", "solve", "tests-fix",
-)
 # Public target names and their established installation locations.
 TARGETS = (
     ("codex", ".codex", "codex", ".toml", "AGENTS.md"),
@@ -45,7 +41,7 @@ TARGETS = (
     ("opencode-user", ".config/opencode", "opencode", ".md", "AGENTS.md"),
 )
 
-READ_ONLY_ROLES = set(ROLES) - {"conductor", "tester", "worker"}
+READ_ONLY_ROLES = set(ROLES) - {"conductor", "fixer", "tester", "worker"}
 EXTERNAL_ADDON_ROLE = "incident-investigation-addon"
 ALLOWED_CHILDREN = {
     "agent-expert": {"scraper", "judge"},
@@ -152,20 +148,6 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
             else:
                 self.assertFalse(os.path.lexists(destination / "agents"))
             if "skills" in selected:
-                # Exercise current-contract reachability through the real installed
-                # skill link during existing installer scenarios; no extra runs.
-                references = destination / "skills/coop-plan/references"
-                for filename in (
-                    "protocol-v8.md", "protocol-v9.md", "openspec.md", "protocol-v1.md", "protocol.md",
-                    "protocol-v3.md", "protocol-v4.md", "protocol-v5.md",
-                    "protocol-v6.md", "protocol-v7.md",
-                ):
-                    installed = references / filename
-                    self.assertTrue(installed.is_file(), str(installed))
-                    self.assertEqual(
-                        installed.read_bytes(),
-                        (self.checkout / "skills/coop-plan/references" / filename).read_bytes(),
-                    )
                 self.assertEqual(
                     {path.name for path in (destination / "skills").iterdir()},
                     set(SKILLS) | set(extra_skills),
@@ -220,6 +202,13 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
                 with self.subTest(role=role, harness=harness):
                     path = self.home / directory / "agents" / (role + suffix)
                     installed = path.read_text()
+                    if role == "fixer":
+                        self.assertIn("$diagnose-support", installed)
+                        installed_skill = self.home / directory / "skills/diagnose-support/SKILL.md"
+                        self.assertEqual(
+                            installed_skill.read_bytes(),
+                            (self.checkout / "skills/diagnose-support/SKILL.md").read_bytes(),
+                        )
                     if harness == "codex":
                         self.assert_codex_role(installed, role, prompt)
                         continue
@@ -260,7 +249,7 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
         expected = {"Read", "Grep", "Glob", "Bash", "SendMessage"}
         if role not in READ_ONLY_ROLES:
             expected.update({"Edit", "Write"})
-        if role == "supervisor":
+        if role in {"fixer", "supervisor"}:
             expected.add("mcp__memory__*")
         self.assertEqual(names - {"Agent", "Task"}, expected)
         spawn_tools = [tool for tool in tools if tool.partition("(")[0] in {"Agent", "Task"}]
@@ -285,6 +274,17 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
             "glob": True, "grep": True, "skill": True,
         })
         permission = metadata.get("permission", {})
+        if role == "fixer":
+            # OpenCode prefixes the server name and normalizes the dot in ump.*.
+            self.assertIsInstance(permission, dict)
+            for operation in ("capabilities", "get", "recall", "remember", "revise"):
+                tool = f"memory_ump_{operation}"
+                rules = [
+                    action for pattern, action in permission.items()
+                    if isinstance(action, str) and fnmatchcase(tool, pattern)
+                ]
+                if rules:
+                    self.assertNotEqual(rules[-1], "deny", tool)
         task = permission if isinstance(permission, str) else permission.get("task")
         allowed = ALLOWED_CHILDREN[role]
         if role == "conductor":
@@ -316,38 +316,33 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
                     if other != target:
                         self.assertFalse((home / other[1]).exists())
 
-    def test_portable_diagnostics_is_delivered_without_work_recipes(self):
-        # Exercise the real skills component in a disposable checkout and HOME.
-        # A source marker distinguishes this checkout from any installed copy.
+    def test_skill_install_uses_the_base_catalog_in_a_checkout_with_an_unlisted_skill(self):
         source = self.checkout / "skills/diagnose-support/SKILL.md"
         content = source.read_text(encoding="utf-8").rstrip()
         marker = "Diagnostics packaging fixture: local application diagnostics."
         source.write_text(content + "\n\n" + marker + "\n", encoding="utf-8")
 
-        for skill in WORK_SKILLS:
-            with self.subTest(skill=skill):
-                self.assertFalse((self.checkout / "skills" / skill).exists())
-        self.run_cli("--all", "--components", "skills")
-
-        self.assert_installed(self.home, ("skills",))
+        unlisted = "third-party-diagnostics"
+        unlisted_source = self.checkout / "skills" / unlisted / "SKILL.md"
+        unlisted_source.parent.mkdir()
+        unlisted_source.write_text(
+            f"---\nname: {unlisted}\ndescription: Fixture for a separately owned skill.\n---\n"
+            "# Third-party diagnostics\n",
+            encoding="utf-8",
+        )
+        checkout_before = tree_state(unlisted_source.parent)
+        arguments = ("--all", "--components", "agents,skills")
+        self.run_cli(*arguments)
+        self.assert_installed(self.home, ("agents", "skills"))
         for target, directory, _, _, _ in TARGETS:
             with self.subTest(target=target):
-                installed = self.home / directory / "skills/diagnose-support/SKILL.md"
-                self.assertIn(content, installed.read_text(encoding="utf-8"))
-                self.assertIn(marker, installed.read_text(encoding="utf-8"))
-                self.assertEqual(installed.read_bytes(), source.read_bytes())
-
-        # The first agent installation into this HOME must also omit the retired
-        # role. Existing customized installations are migrated separately.
-        self.run_cli("--all", "--components", "agents,skills")
-        self.assert_installed(self.home, ("agents", "skills"))
-        for target, directory, _, suffix, _ in TARGETS:
-            with self.subTest(target=target):
-                legacy = self.home / directory / "agents" / ("release-analyst" + suffix)
-                self.assertFalse(os.path.lexists(legacy))
+                skills = self.home / directory / "skills"
+                self.assertIn(marker, (skills / "diagnose-support/SKILL.md").read_text(encoding="utf-8"))
+                self.assertFalse(os.path.lexists(skills / unlisted))
+        self.assertEqual(checkout_before, tree_state(unlisted_source.parent))
 
         before = (tree_state(self.home), tree_state(self.checkout))
-        self.run_cli("--all", "--components", "agents,skills", "--check")
+        self.run_cli(*arguments, "--check")
         self.assertEqual(before, (tree_state(self.home), tree_state(self.checkout)))
 
     def test_install_and_check_preserve_plugin_owned_openspec_skills_on_every_target(self):
@@ -386,6 +381,12 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
                 self.assert_installed(
                     self.home, ("skills",), extra_skills=("openspec-init", "openspec-install"),
                 )
+                for _, directory, _, _, _ in TARGETS:
+                    adapter = self.home / directory / "skills/coop-plan/references/openspec.md"
+                    self.assertEqual(
+                        adapter.read_bytes(),
+                        (self.checkout / "skills/coop-plan/references/openspec.md").read_bytes(),
+                    )
                 self.assertEqual(plugin_state(), original)
                 self.assertEqual(tree_state(plugin), plugin_before)
                 if operation == "check":
@@ -395,14 +396,18 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
         arguments = ("--all", "--components", "skills")
         self.run_cli(*arguments)
 
-        retired = self.home / ".codex/skills/add-config"
-        retired.symlink_to(self.checkout / "skills/add-config")
-        foreign = self.home / ".claude/skills/add-config"
-        foreign.symlink_to(self.base / "private-recipes/add-config")
-        operator = self.home / ".config/opencode/skills/add-config"
+        local_skill = "extra-diagnostics"
+        retired = self.home / ".codex/skills" / local_skill
+        retired.symlink_to(self.checkout / "skills" / local_skill)
+        foreign = self.home / ".claude/skills" / local_skill
+        foreign_source = self.base / "addons" / local_skill
+        foreign_source.mkdir(parents=True)
+        (foreign_source / "SKILL.md").write_text("addon-owned diagnostics\n")
+        foreign.symlink_to(foreign_source)
+        operator = self.home / ".config/opencode/skills" / local_skill
         operator.mkdir()
         (operator / "SKILL.md").write_text("operator-owned skill\n")
-        before = (tree_state(self.home), tree_state(self.checkout))
+        before = (tree_state(self.home), tree_state(self.checkout), tree_state(foreign_source))
 
         for options, expected in ((("--check",), 1), ((), 0)):
             with self.subTest(check=bool(options)):
@@ -414,7 +419,7 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
                 self.assertEqual(len(retired_lines), 1, output)
                 self.assertNotIn(str(foreign), output)
                 self.assertNotIn(str(operator), output)
-                self.assertEqual(before, (tree_state(self.home), tree_state(self.checkout)))
+                self.assertEqual(before, (tree_state(self.home), tree_state(self.checkout), tree_state(foreign_source)))
 
     def test_omitted_components_equals_explicit_all_components(self):
         default_home = self.new_home("default")

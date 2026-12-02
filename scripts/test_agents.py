@@ -483,6 +483,7 @@ class GeneratedFilesTest(unittest.TestCase):
     def test_conductor_evidence_based_continuation_is_generated(self):
         source_path = ROOT / "agents/prompts/conductor.md"
         source = source_path.read_text(encoding="utf-8")
+        self.assertIn("$conductor", source)
         common = (ROOT / "MAIN.md").read_text(encoding="utf-8") + "\n" + (ROOT / "skills/conductor/SKILL.md").read_text(encoding="utf-8")
         paths = [ROOT / "agents" / harness / f"conductor{suffix}" for harness, suffix in
             {"codex": ".toml", "claude": ".md", "opencode": ".md"}.items()]
@@ -500,7 +501,6 @@ class GeneratedFilesTest(unittest.TestCase):
                     r"falsifiable.*hypothesis|hypothesis.*falsifiable", r"recurr",
                     r"oscillat|A.to.B.to.A", r"evidence", r"operator",
                     r"useful|progress|stagnation",
-                    r"no (?:default )?(?:overall |task )?(?:wall.clock|time).*(?:cap|limit|budget)",
                 ):
                     self.assertRegex(composed, "(?is)" + concept)
 
@@ -563,12 +563,6 @@ class InstalledSkillsTest(unittest.TestCase):
             with self.subTest(skill=skill):
                 self.assertTrue((ROOT / "skills" / skill / "SKILL.md").is_file())
 
-    def test_work_recipe_is_outside_the_base_catalog_and_skill_directory(self):
-        sync = load_sync_module()
-
-        self.assertNotIn("add-config", sync.SKILLS)
-        self.assertFalse((ROOT / "skills/add-config/SKILL.md").exists())
-
     def test_coop_skills_are_installed(self):
         sync = load_sync_module()
 
@@ -585,38 +579,14 @@ class InstalledSkillsTest(unittest.TestCase):
                 sync.SKILLS
             )
         )
-        self.assertNotIn("coop-protocol", sync.SKILLS)
 
     def test_coop_skills_use_canonical_conductor_anchor(self):
         for skill in ("coop-plan", "coop-execute", "coop-review", "coop-cycle"):
             content = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
             with self.subTest(skill=skill):
                 self.assertIn("$conductor", content)
-                self.assertNotIn("$coop-protocol", content)
                 self.assertNotIn("~/.config", content)
                 self.assertNotIn("../", content)
-
-    def test_no_dead_protocol_anchors(self):
-        """New-work files must never point at the frozen protocol or its dead phrasing."""
-        allowed = {
-            ROOT / "skills/coop-plan/references/protocol-v9.md",
-            ROOT / "README.md",
-        }
-        forbidden = (
-            "$HOME/.agents/skills/coop-plan/references/protocol-v9.md",
-            "common contract",
-        )
-        sync_module = load_sync_module()
-        paths = [ROOT / "MAIN.md"]
-        paths += [ROOT / "skills" / s / "SKILL.md" for s in sync_module.SKILLS]
-        paths += [ROOT / "agents/prompts" / f"{r}.md" for r in sync_module.ROLES]
-        for path in paths:
-            if path in allowed or not path.is_file():
-                continue
-            content = path.read_text(encoding="utf-8")
-            with self.subTest(path=str(path.relative_to(ROOT))):
-                for needle in forbidden:
-                    self.assertNotIn(needle, content)
 
 
 class HarnessTargetsTest(unittest.TestCase):

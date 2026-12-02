@@ -1,8 +1,8 @@
 name = "fixer"
-description = "Read-only incident diagnostician for a scoped investigation."
+description = "Diagnoses scoped incidents and records support knowledge."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
-sandbox_mode = "read-only"
+sandbox_mode = "workspace-write"
 developer_instructions = """
 {{PROMPT}}
 """
