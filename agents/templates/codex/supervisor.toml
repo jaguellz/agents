@@ -1,0 +1,8 @@
+name = "supervisor"
+description = "Read-only engineering supervisor for evidence-based process feedback."
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"
+developer_instructions = """
+{{PROMPT}}
+"""

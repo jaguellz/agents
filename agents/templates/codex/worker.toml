@@ -1,0 +1,8 @@
+name = "worker"
+description = "Implementation worker for a bounded, approved specification with acceptance criteria."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+sandbox_mode = "workspace-write"
+developer_instructions = """
+{{PROMPT}}
+"""

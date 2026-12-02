@@ -1,0 +1,8 @@
+name = "judge"
+description = "Read-only arbiter of unresolved technical disputes and ambiguous joint verification failures."
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"
+developer_instructions = """
+{{PROMPT}}
+"""

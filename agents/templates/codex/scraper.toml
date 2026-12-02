@@ -1,0 +1,8 @@
+name = "scraper"
+description = "Read-only task-context researcher who verifies sources and gathers evidence for bounded questions."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+sandbox_mode = "read-only"
+developer_instructions = """
+{{PROMPT}}
+"""

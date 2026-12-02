@@ -1,0 +1,4 @@
+/harness.yaml
+__pycache__/
+.DS_Store
+/*.zip

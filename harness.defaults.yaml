@@ -1,0 +1,10 @@
+harness:
+  - schema: codex
+    targets:
+      - "~/.codex"
+  - schema: claude
+    targets:
+      - "~/.claude"
+  - schema: opencode
+    targets:
+      - "~/.config/opencode"

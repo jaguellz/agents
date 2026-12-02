@@ -1,0 +1,19 @@
+---
+description: Read-only arbiter of unresolved technical disputes and ambiguous joint verification failures.
+mode: subagent
+model: openai/gpt-6.2-astra
+effort: high
+tools:
+  bash: true
+  read: true
+  edit: false
+  glob: true
+  grep: true
+  skill: true
+permission:
+  task:
+    "*": deny
+    scraper: allow
+---
+
+{{PROMPT}}
