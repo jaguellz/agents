@@ -89,7 +89,7 @@ python3 -B scripts/agents_sync.py --targets opencode-user --opencode-user-dir "$
 agents-sync ui
 ```
 
-До установки launcher можно запустить `python3 -B scripts/agents_sync.py ui`. Редактор открывает окно Tkinter на компьютере. Для запуска нужен Python с Tk. Проверка доступности модуля: `python3 -m tkinter`.
+До установки launcher можно запустить `python3 -B scripts/agents_sync.py ui`. Редактор открывает окно Tkinter на компьютере. Для запуска нужен Python с Tk. Импорт Tk без открытия окна можно проверить командой `python3 -c 'import tkinter'`.
 
 Слева — группы установок с каталогами, справа — модели и effort ролей выбранной группы. Можно выбрать несколько строк и применить к ним одну настройку. Введите `-` в поле, чтобы вернуть его значение по умолчанию. **Сохранить** записывает `harness.yaml`. **Проверить** показывает результат без изменений в каталогах клиентов. **Установить** просит подтвердить пути и выводит результат в журнале.
 
@@ -336,6 +336,12 @@ python3 -B scripts/generate_agents.py --check
 python3 -B scripts/generate_agents.py --check
 python3 -B -m unittest discover -s scripts -p 'test_*.py'
 python3 -B -m unittest discover -s integration -p 'test_*.py'
+```
+
+На macOS обычный прогон пропускает интеграционный тест, который создаёт настоящее окно Tk. Чтобы проверить редактирование, проверку и установку через GUI, используйте терминал активного графического сеанса.
+
+```sh
+AGENTS_RUN_GUI_TESTS=1 python3 -B -m unittest discover -s integration -p 'test_install_components.py' -k test_gui_edits_repeated_targets_and_separates_save_check_and_install
 ```
 
 Conductor выбирает команды по области изменения и фиксирует их статусы и охват. Повторные запуски подчиняются лимитам задачи. Локальные тесты проверяют контракты, генерацию и установку файлов. Загрузка ролей реальным клиентом, доступность моделей и аутентификация MCP проверяются отдельно.

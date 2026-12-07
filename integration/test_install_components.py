@@ -8,7 +8,6 @@ import pty
 import re
 import select
 import shutil
-import signal
 import stat
 import subprocess
 import sys
@@ -707,6 +706,8 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
         self.assertEqual(before, (tree_state(self.home), tree_state(self.checkout)))
 
     def test_gui_edits_repeated_targets_and_separates_save_check_and_install(self):
+        if sys.platform == "darwin" and os.environ.get("AGENTS_RUN_GUI_TESTS") != "1":
+            self.skipTest("macOS Tk integration requires AGENTS_RUN_GUI_TESTS=1 in a graphical session")
         self.checkout.joinpath("harness.yaml").write_text(
             "harness:\n"
             '  - schema: claude\n    targets: ["~/gui-default"]\n'
@@ -814,13 +815,9 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False, timeout=30,
         )
         if result.returncode == 77:
+            if sys.platform == "darwin":
+                self.fail("Tk is unavailable: AGENTS_RUN_GUI_TESTS=1 requires Tk and a graphical macOS session")
             self.skipTest("Tk cannot open a display in this environment")
-        if (
-            sys.platform == "darwin"
-            and result.returncode == -signal.SIGABRT
-            and "Tk test display initialized" not in result.stdout
-        ):
-            self.skipTest("macOS Aqua cannot initialize a display in this environment")
         self.assertEqual(result.returncode, 0, result.stdout)
 
         def installed_model(root_name, role):
