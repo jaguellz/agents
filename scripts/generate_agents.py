@@ -28,11 +28,16 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
+def local_skill_paths() -> list[Path]:
+    return [
+        path
+        for path in (ROOT / "skills").glob("*/SKILL.md")
+        if not path.parent.name.startswith("openspec-")
+    ]
+
+
 def active_skills() -> set[str]:
-    skills = set()
-    for path in (ROOT / "skills").glob("*/SKILL.md"):
-        skills.add(path.parent.name)
-    return skills
+    return {path.parent.name for path in local_skill_paths()}
 
 
 def validate_skill_references(texts: list[tuple[Path, str]]) -> list[str]:
@@ -72,7 +77,7 @@ def render_files() -> tuple[dict[Path, str], list[str]]:
                 content = content.replace("---\n", f"---\n{GENERATED_NOTICE[harness]}", 1)
             rendered[output_path] = content
 
-    for skill_path in (ROOT / "skills").glob("*/SKILL.md"):
+    for skill_path in local_skill_paths():
         reference_sources.append((skill_path, skill_path.read_text(encoding="utf-8")))
     errors.extend(validate_skill_references(reference_sources))
     return rendered, errors

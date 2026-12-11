@@ -215,10 +215,6 @@ class LightweightCoopPackageIntegrationTest(unittest.TestCase):
         self.assertRegex(adapter, r"(?is)OpenSpec CLI.*archive operations")
         self.assertRegex(adapter, r"(?is)archive actions.{0,140}(?:requested|authorized)")
         self.assertRegex(adapter, r"(?is)archive result.{0,100}functional coverage")
-        archive = (ROOT / "skills/openspec-archive-change/SKILL.md").read_text()
-        self.assertIn("openspec status", archive)
-        self.assertIn("openspec validate --specs", archive)
-        self.assertIn('mv "<changeRoot>" "<planningHome.changesDir>/archive/<target-name>"', archive)
 
     def test_task_analysis_returns_read_only_evidence_to_conductor(self):
         content = (ROOT / "skills/task-analyze/SKILL.md").read_text()

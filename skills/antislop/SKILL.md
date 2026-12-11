@@ -1,13 +1,13 @@
 ---
 name: antislop
-description: "Apply the default integrated engineering quality cycle under conductor: canonical reuse, bounded complexity, advisory deltas, independent subtraction, evidence-based feedback and continuation."
+description: "Apply conductor's quality cycle to authorized changes to production code, tests, scripts or protobuf contracts, or when explicitly requested."
 ---
 
 # Integrated engineering quality cycle
 
-Use inside the existing `$conductor` lifecycle, once per active task. This is not a second task, independent approval procedure or mandatory tool installation. Conductor owns stage routing, the task record, decisions within authority and shared checks. Follow the existing Coop/OpenSpec mode, scope, evidence isolation, ownership, budgets and privacy. A standalone quality request remains bounded by its original authority.
+Follow the activation rule in `$conductor`. Conductor owns stage routing, the task record, decisions within authority and shared checks. Follow the existing Coop/OpenSpec mode, scope, evidence isolation, ownership, budgets and privacy. A standalone quality request remains bounded by its original authority.
 
-For a new or resumed task, identify applicable stages in the existing plan and record their outcomes as completed, no-op (with reason), deferred or unavailable (with the evidence gap). Trivial mechanics, analysis-only tasks, unchanged production or unchanged tests do not need empty passes or unrelated source searches. Ordinary engineering tasks use a single integrated path. No stage authorizes additional product behavior, dependencies, external mutations, CI jobs, checks or delivery.
+For an active cycle, identify applicable stages in the existing plan and record their outcomes as completed, no-op (with reason), deferred or unavailable (with the evidence gap). Skip empty passes and unrelated source searches. No stage authorizes additional product behavior, dependencies, external mutations, CI jobs, checks or delivery.
 
 ## Before writers
 

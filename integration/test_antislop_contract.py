@@ -44,20 +44,56 @@ class AntiSlopContractIntegrationTest(unittest.TestCase):
             with self.subTest(requirement=description):
                 self.assertRegex(text, "(?is)" + pattern)
 
-    def test_one_default_cycle_is_owned_by_conductor_and_can_resume_from_any_phase(self):
+    def test_antislop_activation_belongs_to_the_conductor_skill(self):
+        self.assertNotIn("$antislop", (ROOT / "MAIN.md").read_text(encoding="utf-8"))
+        self.assertNotRegex(
+            role("conductor"),
+            r"(?im)(?:^|[.!?]\s+)\s*(?:[-*]\s+)?(?:you must\s+)?(?:always\s+)?"
+            r"(?:apply|load|invoke|run|use)\b[^.!?\n$]*\$antislop\b",
+        )
+
+    def test_conductor_activates_antislop_for_authorized_code_changes(self):
+        activation = section_for(skill("conductor"), r"quality cycle activation")
+        included = []
+        excluded = []
+        for clause in re.split(r"(?<=[.!?;])\s+|\n\s*\n", activation):
+            if re.search(r"\b(?:skip|exclude|do not (?:load|apply|invoke)|unloaded)\b", clause, re.I):
+                excluded.append(clause)
+            else:
+                included.append(clause)
+
+        self.assert_concepts("\n".join(included), {
+            "code work must be authorized": r"\bauthori[sz]\w*\b",
+            "writing or modification": r"\b(?:writ|creat|edit|modif|chang)\w*\b",
+            "source code": r"\bcode\b",
+            "scripts": r"\bscripts?\b",
+            "tests": r"\btests?\b",
+            "protobuf contracts": r"\bprotobuf\b",
+            "before design": r"\bbefore\b[^.!?]*\bdesign\w*\b",
+            "before implementation": r"\bbefore\b[^.!?]*\b(?:implement\w*|writer work)\b",
+            "on resume": r"\bresum\w*\b",
+            "on scope change": r"\bscope (?:chang|expand|expansion)\w*\b|\bchange (?:of|to) scope\b",
+        })
+        self.assert_concepts("\n".join(excluded), {
+            "read-only work": r"\bread[- ]only\b",
+            "research": r"\bresearch\b",
+            "analysis": r"\banalysis\b",
+            "documentation-only work": r"\b(?:documentation|docs?)[- ]only\b",
+            "routine configuration": r"\broutine config(?:uration)?\b",
+            "operational work": r"\b(?:operations?|ops|delivery[- ]only)\b",
+        })
+        self.assertRegex(activation, r"(?i)\bexplicit\w*\b[^.!?]*\b(?:request|ask)\w*\b")
+
+    def test_single_antislop_activation_preserves_existing_task_context(self):
         conductor = skill("conductor")
         anti = skill("antislop")
-        self.assertIn("$antislop", conductor)
+        activation = section_for(conductor, r"quality cycle activation")
+        self.assertIn("$antislop", activation)
+        self.assertRegex(activation, r"(?i)\bonce per active task(?: context)?\b")
         self.assertIn("$conductor", anti)
         for name in ("validation", "learning"):
             self.assertIn("references/" + name + ".md", anti)
         self.assert_concepts(conductor + "\n\n" + anti, {
-            "one default cycle, not another competing workflow": (
-                r"\b(?:one|single|once)\b[^.!?\n]*(?:cycle|pass|loop)"
-                r"|(?:cycle|pass|loop)[^.!?\n]*\b(?:once|one|single)\b"
-                r"|(?:one|single|same)[^.!?\n]*(?:default|workflow|procedure)[^.!?\n]*(?:anti.slop|antislop)"
-                r"|(?:anti.slop|antislop)[^.!?\n]*(?:not|no)[^.!?\n]*(?:parallel|separate|another|second|competing)"
-            ),
             "entry from any affected phase": (
                 r"\b(?:any|current|existing|affected|whichever|earlier|previous|prior)\b[^.!?\n]*\b(?:phase|stage|step)\b"
                 r"|\b(?:backward|reenter|re-enter|reopen|return)\b[^.!?\n]*(?:analysis|planning|implementation|verification|review|phase|stage)"

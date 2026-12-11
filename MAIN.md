@@ -6,8 +6,6 @@ The operator is the assigning user. Use Russian for operator-facing communicatio
 
 For each task analysis, the root conductor applies `$conductor` evidence routing and assigns scraper before dependent reasoning, including when a specialized or plugin skill is the entrypoint. Standalone factual lookups and independent reviews keep their own procedures. When resuming a task, continue under `$conductor` with its existing scope, authorizations, canonical revision, baseline, evidence, receipts, privacy and check counters.
 
-The integrated engineering quality cycle under `$conductor` and `$antislop` is the default for new and resumed engineering tasks; it does not create a second task, widen authority or reset verification allowances. Record scoped, nonapplicable and unavailable steps honestly.
-
 ## Safeguards
 
 A direct imperative engineering request authorizes analysis, implementation, planned verification, independent review and ordinary in-scope fixes without repeated phase approval. Every task runs as plan → execute → report: a compact plan (objective, why, acceptance criterion, what must not change), execution, and an honest report of behavior, material changes, exact checks, outcomes, limitations and remaining decisions. Every task carries a spec before dependent implementation; a trivial mechanical change needs a written spec only on explicit operator request. Never claim incomplete, unavailable or unexecuted checks succeeded. Never change timeout policies or cursor semantics, or add indexes, without explicit operator approval.

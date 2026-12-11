@@ -89,10 +89,16 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
         self.base = Path(self.temporary.name)
         self.checkout = self.base / "checkout"
         self.checkout.mkdir()
+
+        def ignore_cli_skills(directory, entries):
+            if Path(directory) == ROOT / "skills":
+                return [entry for entry in entries if entry.startswith("openspec-")]
+            return []
+
         # Run the real current CLI in isolation, without importing its internals.
-        # Copy only installer inputs, never journals, runtime controls or logs.
+        # Copy installer inputs; OpenSpec CLI skills use fresh fixtures.
         for name in ("scripts", "agents", "skills"):
-            shutil.copytree(ROOT / name, self.checkout / name, symlinks=True)
+            shutil.copytree(ROOT / name, self.checkout / name, symlinks=True, ignore=ignore_cli_skills)
         for name in ("MAIN.md", "VERSION", "harness.defaults.yaml"):
             shutil.copy2(ROOT / name, self.checkout / name)
         self.home = self.new_home("home")
@@ -401,7 +407,9 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
         self.run_cli(*arguments, "--check")
         self.assertEqual(before, (tree_state(self.home), tree_state(self.checkout)))
 
-    def test_install_and_check_preserve_plugin_owned_openspec_skills_on_every_target(self):
+    def test_install_and_check_preserve_tool_owned_openspec_skills_on_every_target(self):
+        native_skill = "openspec-archive-change"
+        external_skills = ("openspec-init", "openspec-install", native_skill)
         plugin = self.base / "plugin/openspec-install"
         plugin.mkdir(parents=True)
         (plugin / "SKILL.md").write_text("plugin-owned installer\n")
@@ -416,37 +424,64 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
             fixture.write_text("preserve local adapter details\n")
             fixture.chmod(0o640)
             (skills / "openspec-install").symlink_to(plugin, target_is_directory=True)
+            native = skills / native_skill
+            native.mkdir()
+            (native / "SKILL.md").write_text("OpenSpec CLI archive workflow\n", encoding="utf-8")
 
-        def plugin_state():
+        def external_state():
             return {
                 target: {
                     path: state
                     for path, state in tree_state(self.home / directory / "skills").items()
-                    if path.split("/")[0] in {"openspec-init", "openspec-install"}
+                    if path.split("/")[0] in external_skills
                 }
                 for target, directory, _, _, _ in TARGETS
             }
 
-        original = plugin_state()
+        original = external_state()
         arguments = ("--all", "--components", "skills")
         for operation in ("install", "repeat install", "check"):
             with self.subTest(operation=operation):
                 before = (tree_state(self.home), tree_state(self.checkout))
                 extra_arguments = ("--check",) if operation == "check" else ()
                 self.run_cli(*arguments, *extra_arguments)
-                self.assert_installed(
-                    self.home, ("skills",), extra_skills=("openspec-init", "openspec-install"),
-                )
+                self.assert_installed(self.home, ("skills",), extra_skills=external_skills)
                 for _, directory, _, _, _ in TARGETS:
                     adapter = self.home / directory / "skills/coop-plan/references/openspec.md"
                     self.assertEqual(
                         adapter.read_bytes(),
                         (self.checkout / "skills/coop-plan/references/openspec.md").read_bytes(),
                     )
-                self.assertEqual(plugin_state(), original)
+                self.assertEqual(external_state(), original)
                 self.assertEqual(tree_state(plugin), plugin_before)
                 if operation == "check":
                     self.assertEqual(before, (tree_state(self.home), tree_state(self.checkout)))
+
+    def test_generation_is_independent_of_cli_owned_openspec_skills(self):
+        native_skill = "openspec-archive-change"
+        native = self.checkout / "skills" / native_skill / "SKILL.md"
+        native.parent.mkdir()
+        unknown = "sample-unknown-workflow"
+        native.write_text(
+            f"---\nname: {native_skill}\ndescription: Fixture for the native OpenSpec workflow.\n---\n"
+            f"Continue with ${unknown}.\n",
+            encoding="utf-8",
+        )
+        original = tree_state(native.parent)
+        arguments = ("--all", "--components", "agents,skills")
+        self.run_cli(*arguments)
+        self.assert_installed(self.home, ("agents", "skills"))
+        self.run_cli(*arguments, "--check")
+
+        managed = self.checkout / "skills/coop-plan/SKILL.md"
+        self.assertIn(self.checkout.resolve(), managed.resolve().parents)
+        with managed.open("a", encoding="utf-8") as skill:
+            skill.write(f"\n\nContinue with ${unknown} or ${native_skill}.\n")
+        output = self.run_cli(*arguments, "--check", expected=1)
+        for reference in (unknown, native_skill):
+            self.assertIn(f"{managed.relative_to(self.checkout)}: unknown skill ${reference}", output)
+        self.assertNotIn(str(native.relative_to(self.checkout)), output)
+        self.assertEqual(tree_state(native.parent), original)
 
     def test_retired_managed_skill_link_is_reported_and_preserved(self):
         arguments = ("--all", "--components", "skills")

@@ -19,7 +19,7 @@ Prefer primary sources such as the issue, linked documentation, logs, contracts,
 
 Reuse supplied evidence and bound investigation depth to the assigned question. Within assigned scope, follow relevant related work and decisions, including completed work and deleted temporary code; absence on HEAD does not establish that code was never executed. Include relevant external consumers only within that scope. Actively seek evidence that could disprove the working explanation. Distinguish planned, implemented, merged, deployed, and executed states; merge or issue closure alone does not establish deployment or execution. Cite source dates and revisions where relevant, and report evidence limits.
 
-For engineering analysis, identify canonical existing patterns in the authorized ORIGINAL source rather than merely similarly named code. For each relevant precedent give its repository/revision, path or symbol, established contract/behavior, why it fits the task and any mismatch. If none fits, state the searched bounds and explicit no-fit or coverage gap. For cross-service work do this for both task-relevant sides. Do not turn a precedent into a proposed design; inform the analyst/spec owner with the evidence.
+When the assignment calls for canonical precedents, verify the established patterns in the authorized ORIGINAL source. For each relevant precedent give its repository/revision, path or symbol, established contract/behavior, why it fits the task and any mismatch. If none fits, state the searched bounds and explicit no-fit or coverage gap. For cross-service work do this for both task-relevant sides. Give the analyst/spec owner the evidence for their design decision.
 
 ### Cross-service evidence
 

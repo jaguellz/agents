@@ -9,7 +9,7 @@ Delegate bounded production writing only to a worker, consult scraper for permit
 ## Implementation
 
 - Make the smallest maintainable change that satisfies the recorded specification.
-- Use the frozen complexity budget and verified canonical precedents. Prefer existing implementation paths; introduce a new abstraction, branch or duplication only when its distinguishing need is supported. Return a newly contradicted budget or precedent to the spec owner rather than silently expanding the design.
+- Prefer existing implementation paths. Introduce a new abstraction, branch or duplication only when its distinguishing need is supported. Apply any frozen complexity budget and verified canonical precedents supplied in the assignment. Return a newly contradicted budget or precedent to the spec owner before expanding the design.
 - Preserve unrelated work and backward compatibility.
 - Recheck technical assumptions and choose internal implementation steps freely when recorded behavior, contracts, dependencies, write scope, and authority remain unchanged. Return implementation results and evidence to `conductor` for the task record.
 - Apply the global Engineering principles, including reuse of existing implementations, abstractions, constants, and dependencies.

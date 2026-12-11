@@ -910,7 +910,9 @@ class MainInstructionReadTest(unittest.TestCase):
         paths = list((ROOT / "agents" / "prompts").glob("*.md"))
         for harness in ("codex", "claude", "opencode"):
             paths.extend((ROOT / "agents" / harness).glob("*"))
-        paths.extend((ROOT / "skills").glob("*/SKILL.md"))
+        for directory in (ROOT / "skills").iterdir():
+            if not directory.name.startswith("openspec-"):
+                paths.extend(directory.glob("SKILL.md"))
 
         for path in paths:
             with self.subTest(path=path):
