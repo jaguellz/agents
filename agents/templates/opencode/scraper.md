@@ -2,7 +2,7 @@
 description: Read-only task-context researcher who verifies sources and gathers evidence for bounded questions.
 mode: subagent
 model: openai/gpt-6.2-sol
-effort: xhigh
+effort: high
 tools:
   bash: true
   read: true

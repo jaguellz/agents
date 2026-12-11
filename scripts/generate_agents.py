@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
-ROLES = ('agent-expert', 'analyst', 'conductor', 'critic', 'fixer', 'judge', 'reviewer', 'scraper', 'supervisor', 'tester', 'worker')
+ROLES = ('agent-expert', 'analyst', 'conductor', 'critic', 'fixer', 'judge', 'reviewer', 'scraper', 'simplifier', 'supervisor', 'tester', 'worker')
 HARNESSES = {
     "codex": ".toml",
     "claude": ".md",

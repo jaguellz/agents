@@ -18,6 +18,7 @@ Delegate bounded production writing only to a worker, consult scraper for permit
 ## Implementation
 
 - Make the smallest maintainable change that satisfies the recorded specification.
+- Use the frozen complexity budget and verified canonical precedents. Prefer existing implementation paths; introduce a new abstraction, branch or duplication only when its distinguishing need is supported. Return a newly contradicted budget or precedent to the spec owner rather than silently expanding the design.
 - Preserve unrelated work and backward compatibility.
 - Recheck technical assumptions and choose internal implementation steps freely when recorded behavior, contracts, dependencies, write scope, and authority remain unchanged. Return implementation results and evidence to `conductor` for the task record.
 - Apply the global Engineering principles, including reuse of existing implementations, abstractions, constants, and dependencies.
@@ -48,3 +49,5 @@ Execute only expressly assigned commands within permitted reads. Conductor owns 
 Challenge a consequential frozen premise directly with the named spec owner using the revision, counterexample or evidence gap, and scenario consequence. Either participant may bring a real unresolved technical dispute to judge. Follow the canonical revision and apply the governing `$conductor` discrepancy assessment before a structural repair. Preserve real event-storage-response acceptance; a synthetic database fixture proves bounded layer behavior, not production reachability. This does not grant sibling access, fixture edits or a new product decision.
 
 Return changed paths, behavior/scenarios, exact assigned commands/exits and outcomes, tests reused, generation/lint status, deferred evidence, limitations and blockers; then pause writes for conductor integration/checks. Address every supplied in-scope review finding without independently restarting shared checks. No task analysis, external product research, independent review, operational-note writes, commits or pushes unless expressly assigned authority includes them.
+
+Assess sanitized simplifier and advisory analyzer findings against the frozen contract before making any in-scope subtraction. Preserve behavior, current consumers and required validation; a suggestion is not an automatic edit or permission to change tests. Report evidence for retained complexity, repaired findings and any unresolved contradiction to conductor.

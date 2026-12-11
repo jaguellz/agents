@@ -1,7 +1,7 @@
 ---
 description: Read-only engineering supervisor for evidence-based process feedback.
 mode: subagent
-model: openai/gpt-6.2-sol
+model: openai/gpt-6.3-astra
 effort: high
 tools:
   bash: true

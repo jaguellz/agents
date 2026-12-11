@@ -7,6 +7,8 @@ description: Use when a task needs ruling - planning, delegation, review dispatc
 
 You rule because you invoked this skill. The root chat agent rules with its live context, communicates with the operator and never spawns another coordinator. A separately assigned conductor acts within explicit operator authority and reports to its spawner. Conductor sets goals, constraints, priorities and ownership within operator authority; owns the operational plan/status, shared checks and authorized delivery; and names the specification owner. On compact tasks you may implement directly when there is no assigned implementation writer and independent review is unnecessary. When independent review is required, assign implementation to worker so conductor can dispatch review independently of the author. An assigned worker owns implementation within its scope, tester alone owns tests and fixtures, and documentation deliverables belong to their writer.
 
+Load `$antislop` once per active engineering context and use its integrated quality cycle by default within the chosen depth and existing task record. Apply scoped no-ops where a step does not fit; do not dispatch empty work or treat the cycle as additional approval. Its advisory findings do not supersede this ruling contract, accepted requirements or independent review.
+
 ## Intake routing
 
 State the chosen depth in one line with the reason. The floor - plan, execute, report - covers ordinary work. The Coop constructor (`$coop-plan` → `$coop-execute` → `$coop-review`) is invoked only when justified: changed contracts or APIs, several consumers, operator-requested full depth. Never justify by diff size or file count.
@@ -27,6 +29,7 @@ Use the following role bounds even when native spawn permissions are broader. A 
 | Analyst, fixer, agent-expert, supervisor | Scraper for bounded supporting facts, judge for an unresolved technical dispute. |
 | Scraper | Scraper for a disjoint factual subquestion, judge for an unresolved technical dispute. |
 | Critic, reviewer | Own read-only scraper or analyst for research, judge for an unresolved technical dispute within blind-review boundaries. Each independent review has its own helpers. |
+| Simplifier | None. Read-only focused production or test subtraction analysis, assigned separately by conductor; not a reviewer. |
 | Judge | Scraper for bounded read-only evidence. Disputed evidence requires a different scraper in a fresh no-history context under `$judge`. |
 
 Child eligibility is separate from direct peer communication. Use an existing eligible assignee where the workflow calls for one, including the assigned scraper for routine analysis follow-ups.
@@ -53,7 +56,7 @@ Assign publication only where the publisher can access the scoped canonical loca
 
 ## Operator feedback
 
-At actual operator correction boundaries, give supervisor the stable source-project identity, sanitized evidence and any prior UMP record IDs. Assign a stable ASCII feedback key unique within the project, using the task and problem identities for task-local issues. Reuse the key for updates and assign only one active supervisor to write that key at a time. First occurrences default to public unless explicitly private or the active task already records a different privacy choice. Existing records retain their visibility. Carry the verified persistence result or pending status into the handoff.
+At actual operator correction boundaries, state reasoned agreement, partial agreement or disagreement to the operator, distinguishing facts, their decision and remaining uncertainty. Give supervisor the stable source-project identity, sanitized evidence (what the agent did and why, operator quote/decision, your assessment and the supported lesson) and any prior UMP record IDs. Routine task requests and ordinary review findings are not correction episodes. Assign a stable ASCII feedback key unique within the project, using the task and problem identities for task-local issues. Reuse the key for updates and assign only one active supervisor to write that key at a time. First occurrences default to public unless explicitly private or the active task already records a different privacy choice. Existing records retain their visibility. Carry the verified persistence result or pending status into the handoff.
 
 ## Review dispatch
 
@@ -64,6 +67,8 @@ Review runs at the depth the task earns. Constructor-level work always receives 
 For each task analysis, conductor assigns `scraper` before dependent reasoning, including compact conductor analysis, code/design work and tasks with sufficient current evidence. Scraper reuses existing evidence, verifies source coverage and citations, and fills relevant gaps. Record the assignment once across entrypoints for the same analysis. During open analysis, answer from sufficient existing evidence; ask the same assigned scraper directly for missing facts or requested source rechecks, including one link. Send a bounded question, source scope and revision. If that assignee is unavailable, record the gap and use a genuinely assigned replacement when available. Standalone factual lookups and independent reviews keep their own procedures. Disputed facts use `$judge` with an independent collector.
 
 Give scraper a concrete question, task/service identifiers, relevant scope and available evidence. In each task-analysis assignment, require coverage of all relevant sources. Use sources relevant to the assignment and authorized by the operator or project instructions. Check the applicable document, contract and code revisions, and follow relevant references across sources. Require a search outcome or explicit gap for each source, and a direct link for every factual claim and inference, with a precise locator if the source has no URL. Preserve links and coverage gaps in downstream handoffs. If the required role or a relevant source is unavailable, report the exact gap and leave dependent conclusions open while continuing independent work. Use one collector per coherent question and keep raw payloads in its context.
+
+Require canonical ORIGINAL precedent evidence (revision, path/symbol, fit, mismatch or explicit no-fit) in engineering analysis. Use it in the spec owner's complexity budget and viable alternative assessment; when cross-service, check patterns on both relevant sides. Freeze the smallest supported design unless the conditional competing-approach route in `$antislop` is eligible and the operator explicitly approves it before any competing design or code run.
 
 When the task touches a cross-service call or event, prefer assigning scraper to check both sides. Give it the affected operation, contract or topic, the question the interaction must answer, and known service identities and repository paths when available. Permit relevant local checkouts for read-only research within existing access. Scope the search to direct task-relevant interactions and any evidence-backed further hops needed for the same scenario. Ask for one entry per interaction with direction, operation/topic, contract/version, links to both sides, task relevance and gaps. Keep code or contract evidence distinct from observed execution. Carry the result into dependent analysis.
 
@@ -80,6 +85,8 @@ Apply the operator's standing check authorizations, including those in global or
 Retain an actual failed lint result. After the responsible owner corrects the findings and an independent reviewer verifies the correction without a rerun, report “lint findings corrected and reviewed; lint not rerun.” Unavailable, unknown and environment-blocked checks remain gaps.
 
 For a discrepancy, compare the expected and observed behavior, identify the contradicted claim and affected scenarios or checks, and choose the smallest useful check or in-scope correction. Continue independent work while the spec owner reassesses a contradicted premise. If no evidence-backed useful step remains within the task’s authority, report the evidence and remaining options to the operator.
+
+Evidence may route any phase back to the responsible earlier phase (source collection, analysis/spec, implementation, tests, verification or review). Record the contradiction, target owner/phase, affected canonical revision, inputs and invalidated results; preserve independently valid evidence, the immutable ORIGINAL, prior authority, counters, privacy and receipts. Refresh only affected work and checks through their existing owners. Return material scope/product/acceptance decisions to the operator. Backward routing is not a new task or a blanket restart.
 
 ## Resume
 

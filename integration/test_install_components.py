@@ -26,12 +26,13 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = ("instructions", "agents", "skills")
 ROLES = (
     "agent-expert", "analyst", "conductor", "critic", "fixer", "judge",
-    "reviewer", "scraper", "supervisor", "tester", "worker",
+    "reviewer", "scraper", "simplifier", "supervisor", "tester", "worker",
 )
 SKILLS = (
     "conductor", "coop-plan", "coop-execute", "coop-review", "coop-cycle",
     "task-analyze", "critique-analysis", "make-code-review", "review-implementation",
     "review-contract", "tester", "judge", "diagnose-support", "design-agent-system",
+    "antislop",
 )
 # Public target names and their established installation locations.
 TARGETS = (
@@ -51,6 +52,7 @@ ALLOWED_CHILDREN = {
     "judge": {"scraper"},
     "reviewer": {"scraper", "analyst", "judge"},
     "scraper": {"scraper", "judge"},
+    "simplifier": set(),
     "supervisor": {"scraper", "judge"},
     "tester": {"tester", "scraper", "judge"},
     "worker": {"worker", "scraper", "judge"},
@@ -153,6 +155,19 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
                 )
                 for skill in SKILLS:
                     self.assert_link(destination / "skills" / skill, self.checkout / "skills" / skill)
+                    if skill == "antislop":
+                        # Reading through the installed link catches an invalid
+                        # YAML header that generation or link equality alone
+                        # would not detect (e.g. an unquoted colon in a scalar).
+                        installed = (destination / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+                        lines = installed.splitlines()
+                        self.assertEqual(lines[0], "---")
+                        self.assertIn("---", lines[1:])
+                        header = yaml.safe_load("\n".join(lines[1:lines.index("---", 1)]))
+                        self.assertIsInstance(header, dict)
+                        self.assertEqual(header.get("name"), skill)
+                        self.assertIsInstance(header.get("description"), str)
+                        self.assertTrue(header["description"].strip())
             else:
                 self.assertFalse(os.path.lexists(destination / "skills"))
 
@@ -221,8 +236,8 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
 
     def assert_codex_role(self, installed, role, prompt):
         sandbox = "read-only" if role in READ_ONLY_ROLES else "workspace-write"
-        model = "gpt-6.2-sol" if role in {"fixer", "scraper", "tester", "worker"} else "gpt-6.2-astra"
-        effort = "medium" if role == "fixer" else "high"
+        model = "gpt-6.2-sol" if role in {"fixer", "scraper"} else "gpt-6.3-astra"
+        effort = "medium" if role in {"fixer", "simplifier", "tester", "worker"} else "high"
         if sys.version_info >= (3, 11):
             metadata = tomllib.loads(installed)
             self.assertEqual(metadata["developer_instructions"].strip(), prompt)
@@ -238,13 +253,18 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
             self.assertIn(f'model_reasoning_effort = "{effort}"', metadata.splitlines())
 
     def assert_claude_role(self, metadata, role):
-        self.assertEqual(metadata["model"], "inherit")
-        self.assertEqual(metadata["effort"], "medium" if role in {"fixer", "tester", "worker"} else "high")
         tools = metadata["tools"]
         if isinstance(tools, str):
             tools = re.split(r",\s*(?![^()]*\))", tools)
         tools = [tool.strip() for tool in tools]
         names = {tool.partition("(")[0] for tool in tools}
+        if role == "simplifier":
+            self.assertIn("Read", names)
+            self.assertTrue(names <= {"Read", "Grep", "Glob", "Skill"}, tools)
+            self.assertFalse(names & {"Agent", "Task"})
+            return
+        self.assertEqual(metadata["model"], "inherit")
+        self.assertEqual(metadata["effort"], "medium" if role in {"fixer", "tester", "worker"} else "high")
         expected = {"Read", "Grep", "Glob", "Bash", "SendMessage"}
         if role not in READ_ONLY_ROLES:
             expected.update({"Edit", "Write"})
@@ -265,14 +285,49 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
 
     def assert_opencode_role(self, metadata, role):
         self.assertEqual(metadata["mode"], "all" if role == "conductor" else "subagent")
-        model = "gpt-6.2-astra" if role in {"analyst", "critic", "judge", "reviewer"} else "gpt-6.2-sol"
-        self.assertEqual(metadata["model"], "openai/" + model)
-        self.assertEqual(metadata["effort"], "xhigh" if role in {"fixer", "scraper", "tester", "worker"} else "high")
-        self.assertEqual({tool: enabled for tool, enabled in metadata["tools"].items() if tool != "task"}, {
-            "bash": True, "read": True, "edit": role not in READ_ONLY_ROLES,
-            "glob": True, "grep": True, "skill": True,
-        })
+        model = "openai/gpt-6.2-sol" if role in {"fixer", "scraper"} else "openai/gpt-6.3-astra"
+        effort = "medium" if role in {"fixer", "simplifier", "tester", "worker"} else "high"
+        self.assertEqual(metadata["model"], model)
+        self.assertEqual(metadata["effort"], effort)
+        if role == "simplifier":
+            # The permission-only form avoids legacy tools metadata
+            # overriding the ordering of effective permission rules.
+            self.assertNotIn("tools", metadata)
+        else:
+            self.assertEqual({tool: enabled for tool, enabled in metadata["tools"].items() if tool != "task"}, {
+                "bash": True, "read": True, "edit": role not in READ_ONLY_ROLES,
+                "glob": True, "grep": True, "skill": True,
+            })
         permission = metadata.get("permission", {})
+        if role == "simplifier":
+            self.assertIsInstance(permission, dict)
+            self.assertEqual(permission.get("*"), "deny")
+            allowed_actions = {
+                pattern for pattern, value in permission.items()
+                if value == "allow" or isinstance(value, dict) and "allow" in value.values()
+            }
+            self.assertLessEqual(allowed_actions, {"read", "grep", "glob", "skill"})
+            # OpenCode selects the last matching permission. Check effective
+            # access, not merely the absence of a Memory-specific allow rule.
+            for action, expected in (
+                ("read", "allow"),
+                ("glob", "allow"),
+                ("grep", "allow"),
+                ("skill", "allow"),
+                ("bash", "deny"),
+                ("edit", "deny"),
+                ("write", "deny"),
+                ("memory_ump_remember", "deny"),
+                ("memory_ump_revise", "deny"),
+                ("unlisted_writable_mcp_action", "deny"),
+            ):
+                with self.subTest(action=action):
+                    rules = [value for pattern, value in permission.items() if fnmatchcase(action, pattern)]
+                    self.assertTrue(rules, f"No permission rule for {action}")
+                    effective = rules[-1]
+                    if isinstance(effective, dict):
+                        effective = effective.get("*")
+                    self.assertEqual(effective, expected)
         if role == "fixer":
             # OpenCode prefixes the server name and normalizes the dot in ump.*.
             self.assertIsInstance(permission, dict)
@@ -294,6 +349,8 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
                 task = permission.get("*", legacy)
         else:
             self.assertIsInstance(task, dict)
+            if role == "simplifier":
+                self.assertEqual(task.get("*"), "deny")
             self.assertEqual({pattern for pattern, action in task.items() if action == "allow"}, allowed)
             candidates = ROLES + ("general", "explore", "unknown-agent", "scraper-shadow", EXTERNAL_ADDON_ROLE)
         for child in candidates:
@@ -592,7 +649,7 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
     models:
       worker:
         model: workstation-model
-        effort: medium
+        effort: high
   - schema: codex
     targets: ["~/isolated"]
     models:
@@ -607,9 +664,9 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
         arguments = ("--targets", "codex", "--components", "agents")
         self.run_cli(*arguments)
         expected = (
-            ("primary", "workstation-model", "medium"),
-            ("secondary", "workstation-model", "medium"),
-            ("isolated", "isolated-model", "high"),
+            ("primary", "workstation-model", "high"),
+            ("secondary", "workstation-model", "high"),
+            ("isolated", "isolated-model", "medium"),
         )
         for directory, model, effort in expected:
             with self.subTest(directory=directory):

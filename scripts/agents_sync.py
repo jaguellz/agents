@@ -22,9 +22,10 @@ from harness_config import SCHEMAS, load_groups, path_identity, save_groups, tar
 
 
 ROOT = Path(__file__).resolve().parent.parent
-ROLES = ('agent-expert', 'analyst', 'conductor', 'critic', 'fixer', 'judge', 'reviewer', 'scraper', 'supervisor', 'tester', 'worker')
+ROLES = ('agent-expert', 'analyst', 'conductor', 'critic', 'fixer', 'judge', 'reviewer', 'scraper', 'simplifier', 'supervisor', 'tester', 'worker')
 SKILLS = (
     "conductor",
+    "antislop",
     "coop-plan",
     "coop-execute",
     "coop-review",

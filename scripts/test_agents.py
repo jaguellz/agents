@@ -524,7 +524,7 @@ class GeneratedFilesTest(unittest.TestCase):
         self.assertIn("analyst", sync.ROLES)
         expected_roles = (
             "agent-expert", "analyst", "conductor", "critic", "fixer", "judge",
-            "reviewer", "scraper", "supervisor", "tester", "worker",
+            "reviewer", "scraper", "simplifier", "supervisor", "tester", "worker",
         )
         role_assignments = [
             node.value for node in ast.parse(generator).body
@@ -765,6 +765,7 @@ class CliSelectionTest(unittest.TestCase):
             self.assertTrue(all(call.args[1].parent.name == "agents" for call in ensure_copy.call_args_list))
             self.assertTrue(all(call.args[1].parent.name == "skills" for call in ensure_link.call_args_list))
             for skill in (
+                "antislop",
                 "design-agent-system",
                 "critique-analysis",
                 "review-implementation",

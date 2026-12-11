@@ -1,7 +1,7 @@
 name = "tester"
 description = "Independent test author and verifier for a bounded specification."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "high"
+model = "gpt-6.3-astra"
+model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
 developer_instructions = """
 {{PROMPT}}

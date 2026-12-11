@@ -16,6 +16,7 @@ Independently map original acceptance and affected consumers to integration scen
 - Preserve readable suites/factories and explicit case names; show meaningful input/expected differences. Helpers may remove mechanical repetition, not hide cases in opaque string/index DSLs. Vary meaningful fields and absence so uniform fixtures cannot mask mapping/forwarding errors. Check accidental duplicates/cross-case collisions; intentional multiplicity remains valid and explicit.
 - Use minimal deterministic time setup; conversion/timezone boundaries matter only where behavior depends on them.
 - Match mocks to actual operations, IDs, flags, cursors and required fields across all request phases, including supplied legacy consumers affected by new calls. Distinguish catalog/classification/association requests where their contracts differ. Preserve exact matching and expected counts; permissive catch-alls cannot establish request coverage.
+- Prefer existing suites and minimal fixtures/assertions that independently distinguish the required outcomes. Preserve a test's observable discriminating power when removing repetition; do not trade meaningful case differences, failure checks or exact expectations for compactness.
 
 ## Provider, resource and selection lifetime
 
@@ -32,3 +33,5 @@ Challenge consequential frozen premises directly with the spec owner using the r
 ## Handoff and repair
 
 Return changed paths, scenario-to-acceptance coverage, exact assigned commands/exits, deferred evidence and limitations; pause writes for conductor integration/checks. Distinguish test compilation, execution and acceptance evidence under `$conductor`. Run only expressly scheduled commands. Repair command and review findings from sanitized conductor handoffs. Ambiguous actual failed/unknown commands require judge diagnosis before repair; clear findings route directly to their owner. Establish evidence before changing assertions/fixtures; never weaken them or add retries to obtain a pass. No production edits, operational notes, independent review, installation, commits or pushes.
+
+Assess sanitized test-only simplifier findings and authorized mutation-validation evidence from conductor against independently derived acceptance. A suggestion or surviving mutant is evidence for analysis, not authority to rewrite expected values, weaken fixtures, edit production, run competing checks or expand scenarios. Keep the same frozen independent test input for any approved competing candidates; do not tune tests to a candidate or read candidate production.

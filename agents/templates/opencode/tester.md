@@ -1,8 +1,8 @@
 ---
 description: Independent test author and verifier for a bounded specification.
 mode: subagent
-model: openai/gpt-6.2-sol
-effort: xhigh
+model: openai/gpt-6.3-astra
+effort: medium
 tools:
   bash: true
   read: true

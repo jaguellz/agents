@@ -16,9 +16,9 @@ class AgentExpertDesignIntegrationTest(unittest.TestCase):
         source = (ROOT / "agents/prompts/agent-expert.md").read_text()
         self.assertTrue(source.strip())
         for harness, suffix, model, permission in (
-            ("codex", ".toml", 'model = "gpt-6.2-astra"', 'sandbox_mode = "read-only"'),
+            ("codex", ".toml", 'model = "gpt-6.3-astra"', 'sandbox_mode = "read-only"'),
             ("claude", ".md", "model: inherit", "tools: Read, Grep, Glob, Bash"),
-            ("opencode", ".md", "model: openai/gpt-6.2-sol", "edit: false"),
+            ("opencode", ".md", "model: openai/gpt-6.3-astra", "edit: false"),
         ):
             with self.subTest(harness=harness):
                 delivered = (ROOT / "agents" / harness / f"agent-expert{suffix}").read_text()
@@ -59,7 +59,7 @@ class AgentExpertDesignIntegrationTest(unittest.TestCase):
 
 ACTIVE_ROLES = (
     "agent-expert", "analyst", "conductor", "critic", "fixer", "judge",
-    "reviewer", "scraper", "supervisor", "tester", "worker",
+    "reviewer", "scraper", "simplifier", "supervisor", "tester", "worker",
 )
 COOP_EXECUTION_SKILLS = (
     "coop-plan", "coop-execute", "coop-review", "coop-cycle", "task-analyze",
@@ -67,7 +67,7 @@ COOP_EXECUTION_SKILLS = (
 )
 ACTIVE_SKILLS = COOP_EXECUTION_SKILLS + (
     "conductor", "critique-analysis", "design-agent-system", "diagnose-support",
-    "review-contract", "review-implementation",
+    "review-contract", "review-implementation", "antislop",
 )
 
 

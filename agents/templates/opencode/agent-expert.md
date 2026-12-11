@@ -1,7 +1,7 @@
 ---
 description: Read-only agent-system architect for a bounded catalog and scenario design.
 mode: subagent
-model: openai/gpt-6.2-sol
+model: openai/gpt-6.3-astra
 effort: high
 tools:
   bash: true

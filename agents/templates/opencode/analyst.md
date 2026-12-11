@@ -1,7 +1,7 @@
 ---
 description: Read-only repository analyst that produces an executable implementation plan and acceptance criteria.
 mode: subagent
-model: openai/gpt-6.2-astra
+model: openai/gpt-6.3-astra
 effort: high
 tools:
   bash: true
