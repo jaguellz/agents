@@ -169,14 +169,13 @@ class SwarmContractIntegrationTest(unittest.TestCase):
         self.assert_policy(policy, "Actual ambiguous failed/unknown command diagnosis remains available",
                            r"actual", r"ambigu", r"fail", r"unknown", r"command")
 
-    def test_supervisor_feedback_defaults_public_only_for_a_new_policy_first_occurrence(self):
+    def test_supervisor_correction_feedback_defaults_public_on_first_occurrence(self):
         prompt = role_prompt("supervisor")
-        self.assert_contract_clause(prompt, "A first occurrence under the new contract defaults public with private opt-in",
-                                    r"(?:first occurrence|new (?:episode|record|key))[^.!?]{0,310}\bpublic\b"
-                                    r"[^.!?]{0,120}(?:unless|default|explicit)[^.!?]{0,110}\bprivate\b"
-                                    r"|\bdefault\b[^.!?]{0,50}\bpublic\b[^.!?]{0,130}\bexplicit\w*\b"
-                                    r"[^.!?]{0,65}\bprivate\b")
-        self.assertRegex(prompt, r"(?i)\bfirst occurrence\b|\bnew (?:episode|record|key)\b")
+        self.assert_policy(prompt, "New correction feedback defaults public with private opt-in",
+                           r"\bfirst occurrence\b|\bnew (?:episode|record|key)\b",
+                           r"\bcorrection\b[^.!?]{0,100}\bpublic\b"
+                           r"[^.!?]{0,60}\b(?:unless|except)\b[^.!?]{0,90}\boperator\b"
+                           r"[^.!?]{0,60}\bprivate\b")
         self.assert_policy(prompt, "A resumed task honors a previously established private policy",
                            r"historical|resum|previous|recorded", r"private",
                            r"retain|preserv|continue|remain|keep|stay|honor")
@@ -186,6 +185,14 @@ class SwarmContractIntegrationTest(unittest.TestCase):
                            r"\bbody\.text\b", r"feedback key|\bkey\b", r"(?-i:\bagent feedback supervisor\b)")
         self.assert_policy(skill_prompt("conductor"), "Only one active supervisor can write each feedback key",
                            r"\bone\b|single", r"supervisor|writer", r"\bkey\b")
+
+    def test_supervisor_task_outcomes_default_private_on_first_occurrence(self):
+        self.assert_policy(role_prompt("supervisor"),
+                           "A new task outcome is private unless the operator explicitly authorizes public visibility",
+                           r"\bfirst occurrence\b|\bnew (?:outcome|record|key)\b",
+                           r"(?:\boutcomes?\b[^.!?]{0,65}\bprivate\b|\bprivate\b[^.!?]{0,65}\boutcomes?\b)"
+                           r"[^.!?]{0,60}\b(?:unless|except)\b[^.!?]{0,65}\boperator\b"
+                           r"[^.!?]{0,65}\bexplicit\w*\b[^.!?]{0,65}\bpublic\b")
 
     def test_supervisor_verifies_private_predecessor_and_successor_in_original_scope(self):
         prompt = role_prompt("supervisor")
