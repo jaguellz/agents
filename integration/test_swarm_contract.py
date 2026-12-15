@@ -207,6 +207,29 @@ class SwarmContractIntegrationTest(unittest.TestCase):
                            r"\b(?:after|verify|verif\w*)\b", r"merge|dedup|\bwrite\b|revis", r"ID|receipt|successor",
                            r"visibilit", r"scope|owner|project")
 
+    def test_supervisor_verifies_current_outcome_body_before_confirming_receipt(self):
+        prompt = role_prompt("supervisor")
+        expected_outcome = (
+            r"\b(?:intended|expected|submitted|assigned)\s+"
+            r"(?:(?:entire|full|whole|complete|sanitized|task|version[- ]1|v1|json)\s+)*"
+            r"(?:outcome|json|object|payload|body)\b"
+        )
+        comparison = r"\b(?:match|compar|equal)\w*\b"
+        parsed = r"\b(?:pars|decod)\w*\b"
+        mismatch = r"\b(?:mismatch\w*|differ\w*|does not (?:match|equal)|unequal)\b"
+
+        self.assert_policy(
+            prompt, "Verify the current outcome's parsed JSON against the intended outcome",
+            r"\b(?:current|successor)\b", r"\bjson\b",
+            rf"{parsed}.{{0,100}}\bbody\.text\b|\bbody\.text\b.{{0,100}}{parsed}",
+            rf"{comparison}.{{0,100}}{expected_outcome}|{expected_outcome}.{{0,100}}{comparison}",
+        )
+        self.assert_policy(
+            prompt, "An outcome body mismatch leaves persistence pending",
+            r"\b(?:body\.text|json|outcome body|stored object)\b",
+            rf"{mismatch}.{{0,140}}\bpending\b|\bpending\b.{{0,140}}{mismatch}",
+        )
+
     def test_supervisor_marks_visibility_conflict_pending_without_revoking_private_opt_in(self):
         prompt = role_prompt("supervisor")
         self.assert_policy(prompt, "An explicit visibility change for an existing record results in pending",
