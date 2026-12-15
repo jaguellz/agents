@@ -242,8 +242,8 @@ class InstallComponentsIntegrationTest(unittest.TestCase):
 
     def assert_codex_role(self, installed, role, prompt):
         sandbox = "read-only" if role in READ_ONLY_ROLES else "workspace-write"
-        model = "gpt-6.2-sol" if role in {"fixer", "scraper"} else "gpt-6.3-astra"
-        effort = "medium" if role in {"fixer", "simplifier", "tester", "worker"} else "high"
+        model = "gpt-6.2-sol" if role == "fixer" else "gpt-6.3-astra"
+        effort = "medium" if role in {"fixer", "scraper", "simplifier", "tester", "worker"} else "high"
         if sys.version_info >= (3, 11):
             metadata = tomllib.loads(installed)
             self.assertEqual(metadata["developer_instructions"].strip(), prompt)

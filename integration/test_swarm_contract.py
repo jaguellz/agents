@@ -144,15 +144,14 @@ class SwarmContractIntegrationTest(unittest.TestCase):
         self.assert_policy(combined, "Direct review still combines code and contract conformance",
                            r"direct|assign", r"combined|together", r"conform|contract", r"code")
 
-    def test_open_analysis_routes_routine_rechecks_to_the_same_scraper(self):
-        policy = skill_prompt("conductor") + "\n\n" + skill_prompt("task-analyze")
-        self.assert_policy(policy, "A single source recheck goes directly to the already assigned scraper",
-                           r"single|one link|routine|recheck", r"direct|address",
-                           r"(?:same|already assigned|existing).{0,45}\bscraper\b|\bscraper\b.{0,45}assigned at intake")
-        self.assert_policy(policy, "An unavailable scraper can be replaced without misidentifying the new role",
-                           r"scraper", r"unavailable|cannot|unable", r"replace|replacement|different")
-        self.assert_policy(policy, "Sufficient evidence should be reused",
-                           r"(?:sufficient|already|existing)", r"\bevidence\b", r"reuse|answer|avoid duplicat")
+    def test_open_analysis_routes_rechecks_to_the_scraper_assigned_to_the_question(self):
+        analysis = skill_prompt("task-analyze")
+        self.assert_contract_clause(analysis, "A single source recheck goes directly to the scraper assigned to the question",
+                                    r"\bscraper\b[^.!?]*\bassigned to the question\b[^.!?]*\bdirectly\b"
+                                    r"[^.!?]*\brechecks?\b[^.!?]*\bone link\b")
+        self.assert_policy(analysis, "Follow-ups, independent questions and replacements use conductor routing",
+                           r"\$conductor", r"\bassignment policy\b", r"follow.ups?", r"independent questions", r"replacements?")
+        self.assert_policy(analysis, "Sufficient evidence should be reused", r"\breuse sufficient existing evidence\b")
 
     def test_judge_distinguishes_technical_dispute_from_command_failure(self):
         policy = role_prompt("judge") + "\n\n" + skill_prompt("judge")

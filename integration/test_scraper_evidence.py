@@ -6,6 +6,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 ALL_TASK_ANALYSIS = r"\b(?:every|each|all)\s+(?:new\s+)?(?:task\s+)?analys(?:is|es)\b"
+ASSIGNED_SCRAPER_READS_TASK_SOURCES = (
+    r"\bonly\s+(?:the\s+)?assigned\s+`?scrapers?`?(?:\s+agents?)?\s+reads?\s+task\s+sources?\b"
+)
 
 
 class ScraperEvidencePackageIntegrationTest(unittest.TestCase):
@@ -40,10 +43,38 @@ class ScraperEvidencePackageIntegrationTest(unittest.TestCase):
                 r"(?=[^\n]*\b(?:unavailable|missing|cannot|can't)\b)"
                 r"(?=[^\n]*\b(?:scraper|role|sources?)\b)(?=[^\n]*\bgap\b)"
             ),
-            "dependent work cannot silently bypass the gap": (
-                r"\b(?:block|defer|stop)\w*\b[^.!?\n]*\bdependent\b"
-                r"|\bleave\s+dependent\s+conclusions?\s+open\b"
-                r"|\b(?:do not|never|must not)\s+(?:silently\s+)?bypass\b"
+            "only the assigned scraper reads task sources": ASSIGNED_SCRAPER_READS_TASK_SOURCES,
+            "follow-ups and resumed rechecks prefer the same scraper when prior context helps": (
+                r"\bmissing facts?\b[^.!?\n]*\bfollow.ups?\b[^.!?\n]*\brechecks?\b"
+                r"[^.!?\n]*\bresum\w*\b[^.!?\n]*\bprefer\b[^.!?\n]*\bsame scraper\b"
+                r"[^.!?\n]*\bwhen\b[^.!?\n]*\bcontext\b[^.!?\n]*\bhelps?\b"
+            ),
+            "fresh perspective, overloaded context or unavailability can each warrant a fresh scraper": (
+                r"\bassign\b[^.!?\n]*\bfresh scraper\b(?=[^.!?\n]*\bfresh perspective\b)"
+                r"(?=[^.!?\n]*\bcontext\b[^.!?\n]*\boverload\w*\b)"
+                r"(?=[^.!?\n]*\b(?:assignee|scraper)\b[^.!?\n]*\bunavailable\b)"
+            ),
+            "each coherent question has one active collector": r"\bone active (?:collector|scraper) per coherent question\b",
+            "independent questions can run in parallel with separate assigned scrapers": (
+                r"\bindependent questions\b[^.!?\n]*\bparallel\b"
+                r"[^.!?\n]*\bseparate assigned scrapers\b"
+            ),
+            "the replacement receives concise verified findings, evidence locations and gaps": (
+                r"\breplacement\b[^.!?\n]*\bpass\b(?=[^.!?\n]*\bconcise verified findings\b)"
+                r"(?=[^.!?\n]*\blinks?\b[^.!?\n]*\blocators?\b)"
+                r"(?=[^.!?\n]*\bcoverage gaps?\b)(?=[^.!?\n]*\bnew frozen assignment\b)"
+            ),
+            "raw material remains in the original collector's context": (
+                r"\bkeep raw material\b[^.!?\n]*\boriginal collector's context\b"
+            ),
+            "an unassignable scraper leaves an explicit gap and dependent work pending": (
+                r"\bno scraper can be assigned\b[^.!?\n]*\brecord\b[^.!?\n]*\bgap\b"
+                r"[^.!?\n]*\bleave dependent work pending\b"
+            ),
+            "the handoff contains only concise findings and gaps with support for every claim": (
+                r"(?=[^.!?\n]*\bonly\s+(?:concise|compact)\s+findings\s+and\s+gaps\b)"
+                r"(?=[^.!?\n]*\bdirect\s+links?\b)(?=[^.!?\n]*\bprecise\s+locators?\b)"
+                r"(?=[^.!?\n]*\b(?:each|every|all)\s+factual\s+claims?\b[^.!?\n]*\binferences?\b)"
             ),
         })
 
@@ -55,8 +86,13 @@ class ScraperEvidencePackageIntegrationTest(unittest.TestCase):
                 rf"(?=[^.!?\n]*{ALL_TASK_ANALYSIS})"
                 r"(?=[^.!?\n]*\bspeciali[sz]ed\b)(?=[^.!?\n]*\bplugins?\b)"
             ),
-            "standalone fact checks remain direct": (
-                r"\b(?:standalone|atomic|bounded|single.source)\b[^.!?\n]*\b(?:fact\w*|lookups?|verification)\b"
+            "even a single fact or link goes to the assigned scraper": (
+                ASSIGNED_SCRAPER_READS_TASK_SOURCES
+                + r"[^.!?\n]*\b(?:one|single)\s+fact\s+or\s+link\b"
+            ),
+            "the root prefers continuity when prior context helps": (
+                r"\bprefer\b[^.!?\n]*\bsame scraper\b[^.!?\n]*\bwhen\b"
+                r"[^.!?\n]*\bcontext\b[^.!?\n]*\bhelps?\b"
             ),
             "review remains independent": r"\bindependent\s+reviews?\b",
         })
@@ -77,20 +113,12 @@ class ScraperEvidencePackageIntegrationTest(unittest.TestCase):
             "release status": r"release",
             "threads and documents": r"threads?|discussions?",
             "broad search": r"broad.{0,40}search|search.{0,40}broad",
-            "later missing facts or rechecks go directly to the assigned scraper": (
-                r"(?=[^.!?\n]*(?:missing facts?|source rechecks?|(?:later|new) evidence gaps?))"
-                r"(?=[^.!?\n]*(?:direct(?:ly)?|address))"
-                r"(?=[^.!?\n]*(?:same|already assigned|existing)[^.!?\n]{0,40}\bscraper\b)"
-            ),
             "reuse collected evidence": r"\breus\w*\b[^.!?\n]*\b(?:evidence|excerpts?|aggregates?)\b|\bavoid\s+duplicat",
-            "one collector per coherent question": r"\bone\s+(?:collector|scraper)\s+per\s+(?:coherent\s+)?question\b|\bavoid\s+(?:ceremonial\s+)?fan.?out\b",
         })
         self.assert_concepts(source, {
-            "atomic fact checks remain direct": (
-                r"\b(?:atomic|narrow(?:ly)? bounded|single)\b.{0,70}\b(?:fact|lookup|verification)\b"
-                r".{0,65}\b(?:direct|usual|remain\w*)\b"
-                r"|\b(?:atomic|narrow(?:ly)? bounded|single)\b.{0,70}\bdirect\b"
-                r".{0,65}\b(?:fact|lookup|verification)\b"
+            "scraper routing includes standalone fact, line and link lookups": (
+                r"\bstandalone\s+(?:lookups?|checks?)\b[^.!?\n]*\b(?:single|one)\s+fact\b"
+                r"[^.!?\n]*\bline\b[^.!?\n]*\blink\b"
             ),
             "review remains independent": r"\bindependent (?:implementation |contract )?reviews?\b",
         })

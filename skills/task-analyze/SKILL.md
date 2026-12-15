@@ -7,7 +7,7 @@ description: Analyze a software task against its repository and produce a transf
 
 Load `$conductor` once per active context. Read applicable repository instructions and the supplied assignment. Remain file-read-only. On a planning assignment, return an executable plan to conductor. A bounded critic or reviewer research helper returns only the assigned evidence to its assigner. The governing `$conductor` skill owns lifecycle and coverage policy. Analysis needs no mode/depth choice.
 
-For task analysis, conductor assigns scraper before dependent analysis. Reuse the initial evidence; during open analysis, use sufficient existing evidence and ask the same assigned scraper directly for missing facts or requested source rechecks, including one link. Supply a bounded question, authorized source scope and revision. Use `$conductor` peer routes and follow its replacement path if the assigned scraper is unavailable. Preserve claim-level links and coverage gaps. Independent reads may continue while dependent conclusions are open. Distinguish facts, proposals, confirmed decisions, hypotheses and unknowns.
+For task analysis, conductor assigns scraper before dependent analysis. Reuse sufficient existing evidence and ask the scraper currently assigned to the question directly for missing facts or requested source rechecks, including one link. Supply a bounded question, authorized source scope and revision. Use the `$conductor` peer routes and follow its scraper assignment policy for follow-ups, independent questions and replacements. Preserve claim-level links and coverage gaps. Independent reads may continue while dependent conclusions are open. Distinguish facts, proposals, confirmed decisions, hypotheses and unknowns.
 
 ## Inspect the real path
 
@@ -27,7 +27,7 @@ Identify directly/indirectly affected consumers for conductor’s current-consum
 
 For protobuf contract changes, use the assigned scraper's production Git release evidence to plan both the project-native Buf breaking check and `slopcheck proto-reserved` under the [protobuf production compatibility procedure](../antislop/references/validation.md#protobuf-production-compatibility). Record exact production commit IDs, applicable baseline(s), sufficient verified release history, descriptor provenance, generation inputs, owned source-to-descriptor mapping and required check scope; distinguish verified never-production from missing evidence. Do not recommend branch-relative checks as a substitute.
 
-For task analysis, reuse scraper's cross-service evidence where available. Tie each relevant interaction to the specific scenario and request missing evidence or source rechecks from that scraper with the specific service and operation or topic.
+For task analysis, reuse scraper's cross-service evidence where available. Tie each relevant interaction to the specific scenario and give the assigned scraper the specific service and operation or topic when requesting missing evidence or source rechecks.
 
 ## Consequential premises
 
