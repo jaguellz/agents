@@ -41,6 +41,8 @@ For repositories containing source code, use applicable semantic tooling. If `.c
 
 ## Transferable result
 
+In the consumer/scenario matrix, connect each requested outcome to the actual consumers and surfaces it affects, the observable result in a concrete case and the check that would establish it. Flag where a different operator choice would change that result.
+
 Return a compact self-contained report: objective/criteria and real data path, confirmed decisions and material questions, consumer/scenario matrix, likely files/symbols, ordered implementation steps and write scopes, reuse/dependencies, generation, exact verification recommendations and evidence limits, risks and baseline. Specify provider/mock lifecycle constraints when applicable. Recommend the smallest fitting team and any useful bounded independent reads. Explain a concrete need for isolation, if any; otherwise use shared workspace, original-baseline reads and conductor-owned shared checks. The fresh worker should not have to reconstruct the analysis. Conductor owns the operational plan and continuation decisions; analysis alone grants no implementation or delivery authority.
 
 When conductor activates the quality cycle, include the precedent findings, evidence-backed complexity budget and assessment of materially viable alternatives in the transferable analysis for the spec owner.

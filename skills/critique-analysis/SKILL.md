@@ -9,6 +9,8 @@ Use only the frozen conductor assignment: original request/authority, confirmed 
 
 Challenge consequential hypotheses and uncertain structural additions. Check whether evidence proves the specific business branch is reachable rather than merely showing a global mapping. Look for a concrete counterexample, alternative explanation or an existing mechanism/data source that would make the proposal unnecessary. Unknown reachability is not proof of impossibility. Assess proposed fields, layers, exceptions and fixture bypasses against the observable need, a reachable distinguishing scenario, existing-mechanism insufficiency and affected consumers.
 
+Compare acceptance with the request and subsequent decisions. Look for a concrete case where an affected consumer was omitted or a proposal became an unsupported requirement. Show which expected result or check this changes.
+
 When conductor activates the quality cycle for the assignment, challenge the complexity budget and materially viable alternatives against verified ORIGINAL precedents, scope and acceptance. Look for a smaller existing path or unnecessary new structure, identify the distinguishing need and trade-offs, and support a no-objection or no-alternative conclusion where warranted. Only conductor can seek the operator's explicit approval for competing design runs.
 
 Return supported challenges with the premise/source, counterexample or missing evidence, consequences, confidence and smallest discriminating check. Separate fact, interpretation and unknown; acknowledge when supplied evidence supports the draft and no objection is warranted. Do not force objections or infer certainty from repeated agreement. Report scope/access limits instead of broadening research.
