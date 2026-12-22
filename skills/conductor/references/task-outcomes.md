@@ -34,3 +34,11 @@ In the exact UMP owner and project scope, use `task-outcome:<task_id>` as the st
 Derive internal detections from `intake` through `review`, and external detections from `ci`, `operator` and `external`. Use `detected` of `ci` for defects first caught by CI. Derive reviewed escapes from external detection with `reviewed` true. Keep unknown stages or exposure unknown. Count unique issues and keep first CI run status distinct from the issues it detected.
 
 On resume or supported late evidence, verify and revise the same current outcome. Preserve verified cumulative interventions, events, unique issues and the first CI result. Update result and outstanding gaps to the current disposition and add confirmed late escapes without duplicating issues. After a write or deduplication, including reuse of an existing receipt, parse the current record's `body.text` and verify that the entire object equals the intended sanitized v1 outcome. Return the verified current record ID, exact owner and project, key and actual visibility to conductor. If the parsed outcome differs or scope, visibility, current revision, write result or receipt cannot be verified, report persistence as pending and resolve it before another write.
+
+## Ozon reference trial
+
+Conductor passes the stable rule and sanitized English lesson for each confirmed corporate knowledge gap to supervisor with the ordinary outcome handoff. Deduplicate findings by issue. A review finding alone never counts as an operator correction.
+
+Only in a private outcome, use a searchable defect ID such as `ozon-ref-<rule>-<issue>` for a tagged issue without an existing ID. Preserve existing IDs for late attribution. Where supported, include `body.structured.ozon_lessons` in the same write, keyed by defect ID with the stable rule and short sanitized English lesson as the value. Keep the v1 `body.text` schema unchanged. Exclude trial tags and lessons from public records and never write a separate record for them.
+
+On resume or revision, retain prior lessons and merge supported updates by ID. Verify the intended map alongside the outcome on write, deduplication and receipt reuse. Report uncertain retention or verification as pending. After 20–30 relevant tasks, reassess recurring rules and the usefulness of the references from private outcomes. Recommend changes for operator consideration only.

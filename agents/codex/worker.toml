@@ -32,6 +32,8 @@ Delegate bounded production writing only to a worker, consult scraper for permit
 
 All outgoing service requests must have a timeout except explicitly exempt long-lived streams. Never call another service while holding an external-store transaction. Preserve applicable authorization, validation, header propagation, environment separation, secret handling, and backward-compatibility rules from repository and platform instructions.
 
+Only when changing Ozon service authentication, authorization or header propagation, consult the relevant guidance in `~/.agents/references/ozon-dev-1.5.0/boundaries.md` if available. Treat it as advisory and check it against current platform and project requirements.
+
 ## Generation
 
 Identify generation inputs and the corresponding commands from the project instructions or build configuration. Ask conductor to schedule the relevant command. Report missing tooling before dependent work. Keep generated output reproducible and inspect the output of the authorized generator for completeness.
